@@ -1,6 +1,6 @@
 # Data and outside code: never committed
-data/
-third_party/
+/data/
+/third_party/
 *.onnx
 *.engine
 *.pt
