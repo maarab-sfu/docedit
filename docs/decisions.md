@@ -43,3 +43,11 @@ One entry per choice, newest last. Each says what was decided and why.
 **D18. Use a `src/` layout and hatchling.** *Why:* tests then run against the installed package, not the working folder. This catches packaging mistakes early.
 
 **D19. Keep core dependencies small.** The base install has numpy, Pillow, pandas, pyarrow and pydantic. Torch, ONNX and FastAPI are added as extras when they are first needed. *Why:* CI stays fast, and the serving image stays small later.
+
+## 2026-12-17: Manifest format
+
+**D20. One Parquet table, one row per image, checked with pydantic.** A row is checked on its own: a genuine image has no generator or boxes, every box lies inside the image, and paths are relative with forward slashes. The table is then checked as a whole: no duplicate IDs or paths, and every `page_id` sits in one split. *Why:* converters for five datasets will produce the same format, and bad rows fail early instead of skewing a score later. The one-split check enforces rule 5.
+
+**D21. The test lock hashes the content, not the file.** `manifest_digest` is the SHA-256 of a sorted, canonical CSV of the table. *Why:* Parquet file bytes depend on the writer version. A lock tied to the file would break on a library upgrade, while one tied to the content breaks only if a row changes.
+
+**D22. Removed pages stay in the manifest with split `dropped`.** *Why:* the shared-page report can then count what was removed, and from where, straight from the manifest.
