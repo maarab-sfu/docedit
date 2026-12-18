@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "locked_on": "2026-12-18",
+  "test_digest": "ab838f9a77116df65fb17cb4db2e2f9d2f5849c1fece07c9128dec8815241be5",
+  "images": 7189,
+  "pages": 1645,
+  "edited": 5000,
+  "genuine": 2189,
+  "by_dataset_label": [
+    {
+      "dataset": "aiforge-v2",
+      "label": "edited",
+      "pages": 600,
+      "images": 602,
+      "greyscale": 0
+    },
+    {
+      "dataset": "aiforge-v2",
+      "label": "genuine",
+      "pages": 600,
+      "images": 602,
+      "greyscale": 38
+    },
+    {
+      "dataset": "doctwin",
+      "label": "edited",
+      "pages": 1045,
+      "images": 4398,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "label": "genuine",
+      "pages": 1045,
+      "images": 1587,
+      "greyscale": 698
+    }
+  ],
+  "edited_by_generator_and_scope": [
+    {
+      "dataset": "aiforge-v2",
+      "generator": "gpt-image-2",
+      "edit_scope": "single-field-splice",
+      "pages": 600,
+      "images": 602,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "multi-field-splice",
+      "pages": 744,
+      "images": 744,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "page-regen",
+      "pages": 445,
+      "images": 445,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "single-field-splice",
+      "pages": 1003,
+      "images": 1003,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "generator": "qwen-image-edit",
+      "edit_scope": "multi-field-splice",
+      "pages": 745,
+      "images": 745,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "generator": "qwen-image-edit",
+      "edit_scope": "page-regen",
+      "pages": 482,
+      "images": 482,
+      "greyscale": 0
+    },
+    {
+      "dataset": "doctwin",
+      "generator": "qwen-image-edit",
+      "edit_scope": "single-field-splice",
+      "pages": 979,
+      "images": 979,
+      "greyscale": 0
+    }
+  ],
+  "note": "Digest of the test rows (manifest_digest). Rule 3: the test split is scored once, in week 3. This file is never overwritten with a different digest."
+}

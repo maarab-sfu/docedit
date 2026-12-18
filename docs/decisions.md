@@ -149,3 +149,24 @@ Preview facts, before v1:
 **Known limit: same-shop receipts.** SROIE has many receipts from the same shops, and some of those shops appear in both training and test data. These are different pages, so the shared-page rule allows them. But they share printer, font and layout, which may make the test slightly easier than a truly new shop. This is reported as a limitation, not fixed.
 
 After the check, the Ideogram validation set shrinks from 327 to **245 forgeries**. Validation intervals will be wider than the ±0.04 expected in D31.
+
+## 2026-12-18: Final splits and the test lock
+
+**D47. Near-duplicate pages are grouped across collections, and a group that spans train and val moves to val as a whole.** Grouping uses the D44 rule on all train and val images, closed by union-find. Command: `python -m docedit.data.splits --manifest data/manifests/all_clean.parquet --out-manifest data/manifests/splits.parquet --results results`. Report: `results/splits.json` and `results/splits_moved_to_val.csv`.
+- 4,489 train and val pages form 3,068 groups. The largest has 14 pages (WildReceipt), so there are no runaway chains.
+- 259 groups spanned train and val. 274 train pages moved to val (v1 144, DocTwin 130).
+- Before this step, 125 of the 243 Ideogram validation pages had a copy in training, mostly in DocTwin-Train.
+
+*Why move to val, not to train:* moving to train would cut the Ideogram set (our only unseen-generator stand-in) roughly in half. Moving to val keeps all 243 Ideogram pages and loses no data: the moved pages are scored as in-distribution validation. Training loses about 7% of its pages. *Why it matters:* rule 5 is about pages, and a copy of a page under another `page_id` is still the same page.
+
+After this step: train has 2,167 Gemini and 3,211 FLUX.2-klein forgeries. Val has 243 Ideogram, 146 Gemini and 724 FLUX.2-klein forgeries.
+
+**D48. The test split is locked.** `results/test_lock.json` holds the digest of the 7,189 test rows (1,645 pages, 5,000 forgeries), locked on 2026-12-18. The digest covers every column, including each file's SHA-256, so any change to the rows or the pixels breaks it.
+- `splits.load_split` refuses the test split unless `final=True`, and then checks the digest. `evaluate.py` (step G) must load data through it.
+- `write_lock` never replaces a lock with a different digest.
+- The digest is also written in `tests/test_splits.py`, so a change needs edits in two files and fails CI otherwise.
+- Only train and val may change later (for example the week 2 generator). The test may not.
+
+Data fact: **698 of 1,587 genuine DocTwin-Bench images (44%) are pure greyscale, against 0 forgeries.** In the v2 test it is 38 of 602 (6%). The greyscale reporting rule matters most on DocTwin-Bench.
+
+**D49. Photo print list.** `results/photo_print_list.csv` lists 50 test pages: 25 from v2 (GPT-Image-2) and 25 from DocTwin-Bench (Qwen-Image-Edit). For each page, print the untouched genuine twin and one splice forgery: 50 genuine and 50 edited prints. Pages are drawn by a fixed hash order on `page_id`. Page-regen forgeries are left out because their twin is resampled, not untouched. *Why paired:* genuine and edited prints of the same page differ only in the edit, so print and photo conditions cannot become a clue (rule 8). *Why only held-out generators:* the photos are part of the final test. Prints are for private photographs only and are not published.

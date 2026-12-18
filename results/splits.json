@@ -1,0 +1,668 @@
+{
+  "input_manifest_digest": "fd76cf1d4bafcbbadbbf2bb8ebea5599ee60e70fc5a1c287fa132112d08dce3d",
+  "output_manifest_digest": "1b0f4a37fcd802655d1e3aa8e659f574dd76f3d093ccf3b190fd5cae2c48ece6",
+  "rule": {
+    "max_phash": 0.3,
+    "max_dhash": 0.19
+  },
+  "groups": {
+    "train_val_pages": 4489,
+    "groups": 3068,
+    "groups_with_several_pages": 1300,
+    "largest_group_pages": 14,
+    "groups_spanning_train_and_val": 259,
+    "train_pages_moved_to_val": 274,
+    "moved_by_dataset": {
+      "aiforge-v1": 144,
+      "doctwin": 130
+    }
+  },
+  "val_digest": "51a8f20c0e478fd73ceb26e2079a3d0973409da8a1659d7c6711eff361ff3263",
+  "by_split": [
+    {
+      "split": "dropped",
+      "pages": 916,
+      "images": 2203,
+      "greyscale": 194
+    },
+    {
+      "split": "test",
+      "pages": 1645,
+      "images": 7189,
+      "greyscale": 736
+    },
+    {
+      "split": "train",
+      "pages": 3764,
+      "images": 9801,
+      "greyscale": 329
+    },
+    {
+      "split": "val",
+      "pages": 725,
+      "images": 2012,
+      "greyscale": 62
+    }
+  ],
+  "by_split_and_dataset": [
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "pages": 627,
+      "images": 1266,
+      "greyscale": 182
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "pages": 289,
+      "images": 937,
+      "greyscale": 12
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "pages": 600,
+      "images": 1204,
+      "greyscale": 38
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "pages": 1045,
+      "images": 5985,
+      "greyscale": 698
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "pages": 2154,
+      "images": 4334,
+      "greyscale": 256
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "pages": 1610,
+      "images": 5467,
+      "greyscale": 73
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "pages": 387,
+      "images": 778,
+      "greyscale": 44
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "pages": 338,
+      "images": 1234,
+      "greyscale": 18
+    }
+  ],
+  "by_split_dataset_label": [
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "label": "edited",
+      "pages": 627,
+      "images": 633,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "label": "genuine",
+      "pages": 627,
+      "images": 633,
+      "greyscale": 182
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "label": "edited",
+      "pages": 289,
+      "images": 553,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "label": "genuine",
+      "pages": 289,
+      "images": 384,
+      "greyscale": 12
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "label": "edited",
+      "pages": 600,
+      "images": 602,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "label": "genuine",
+      "pages": 600,
+      "images": 602,
+      "greyscale": 38
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "label": "edited",
+      "pages": 1045,
+      "images": 4398,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "label": "genuine",
+      "pages": 1045,
+      "images": 1587,
+      "greyscale": 698
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "label": "edited",
+      "pages": 2154,
+      "images": 2167,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "label": "genuine",
+      "pages": 2154,
+      "images": 2167,
+      "greyscale": 256
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "label": "edited",
+      "pages": 1610,
+      "images": 3211,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "label": "genuine",
+      "pages": 1610,
+      "images": 2256,
+      "greyscale": 73
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "label": "edited",
+      "pages": 387,
+      "images": 389,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "label": "genuine",
+      "pages": 387,
+      "images": 389,
+      "greyscale": 44
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "label": "edited",
+      "pages": 338,
+      "images": 724,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "label": "genuine",
+      "pages": 338,
+      "images": 510,
+      "greyscale": 18
+    }
+  ],
+  "edited_by_generator_and_scope": [
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "generator": "gemini-2.5-flash-image",
+      "edit_scope": "single-field-splice",
+      "pages": 549,
+      "images": 553,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "generator": "ideogram-v2",
+      "edit_scope": "single-field-splice",
+      "pages": 80,
+      "images": 80,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "multi-field-splice",
+      "pages": 175,
+      "images": 175,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "page-regen",
+      "pages": 95,
+      "images": 95,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "single-field-splice",
+      "pages": 283,
+      "images": 283,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "generator": "gpt-image-2",
+      "edit_scope": "single-field-splice",
+      "pages": 600,
+      "images": 602,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "multi-field-splice",
+      "pages": 744,
+      "images": 744,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "page-regen",
+      "pages": 445,
+      "images": 445,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "single-field-splice",
+      "pages": 1003,
+      "images": 1003,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "generator": "qwen-image-edit",
+      "edit_scope": "multi-field-splice",
+      "pages": 745,
+      "images": 745,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "generator": "qwen-image-edit",
+      "edit_scope": "page-regen",
+      "pages": 482,
+      "images": 482,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "generator": "qwen-image-edit",
+      "edit_scope": "single-field-splice",
+      "pages": 979,
+      "images": 979,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "generator": "gemini-2.5-flash-image",
+      "edit_scope": "single-field-splice",
+      "pages": 2154,
+      "images": 2167,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "multi-field-splice",
+      "pages": 991,
+      "images": 991,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "page-regen",
+      "pages": 653,
+      "images": 653,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "single-field-splice",
+      "pages": 1567,
+      "images": 1567,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "generator": "gemini-2.5-flash-image",
+      "edit_scope": "single-field-splice",
+      "pages": 146,
+      "images": 146,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "generator": "ideogram-v2",
+      "edit_scope": "single-field-splice",
+      "pages": 243,
+      "images": 243,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "multi-field-splice",
+      "pages": 224,
+      "images": 224,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "page-regen",
+      "pages": 175,
+      "images": 175,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "generator": "flux.2-klein",
+      "edit_scope": "single-field-splice",
+      "pages": 325,
+      "images": 325,
+      "greyscale": 0
+    }
+  ],
+  "by_split_and_corpus": [
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "source_corpus": "CORD",
+      "pages": 102,
+      "images": 204,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "source_corpus": "SROIE",
+      "pages": 272,
+      "images": 556,
+      "greyscale": 175
+    },
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "source_corpus": "WildReceipt",
+      "pages": 194,
+      "images": 388,
+      "greyscale": 6
+    },
+    {
+      "split": "dropped",
+      "dataset": "aiforge-v1",
+      "source_corpus": "XFUND",
+      "pages": 59,
+      "images": 118,
+      "greyscale": 1
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "source_corpus": "CORD",
+      "pages": 103,
+      "images": 364,
+      "greyscale": 0
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "source_corpus": "WildReceipt",
+      "pages": 123,
+      "images": 334,
+      "greyscale": 7
+    },
+    {
+      "split": "dropped",
+      "dataset": "doctwin",
+      "source_corpus": "XFUND",
+      "pages": 63,
+      "images": 239,
+      "greyscale": 5
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "source_corpus": "CORD",
+      "pages": 196,
+      "images": 394,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "source_corpus": "SROIE",
+      "pages": 60,
+      "images": 122,
+      "greyscale": 27
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "source_corpus": "WildReceipt",
+      "pages": 260,
+      "images": 520,
+      "greyscale": 7
+    },
+    {
+      "split": "test",
+      "dataset": "aiforge-v2",
+      "source_corpus": "XFUND",
+      "pages": 84,
+      "images": 168,
+      "greyscale": 4
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "source_corpus": "CORD",
+      "pages": 97,
+      "images": 548,
+      "greyscale": 0
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "source_corpus": "Ghega",
+      "pages": 249,
+      "images": 1551,
+      "greyscale": 417
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "source_corpus": "SROIE",
+      "pages": 250,
+      "images": 1448,
+      "greyscale": 255
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "source_corpus": "WildReceipt",
+      "pages": 233,
+      "images": 1079,
+      "greyscale": 8
+    },
+    {
+      "split": "test",
+      "dataset": "doctwin",
+      "source_corpus": "XFUND",
+      "pages": 216,
+      "images": 1359,
+      "greyscale": 18
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "source_corpus": "CORD",
+      "pages": 568,
+      "images": 1138,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "source_corpus": "SROIE",
+      "pages": 364,
+      "images": 752,
+      "greyscale": 228
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "source_corpus": "WildReceipt",
+      "pages": 1088,
+      "images": 2176,
+      "greyscale": 25
+    },
+    {
+      "split": "train",
+      "dataset": "aiforge-v1",
+      "source_corpus": "XFUND",
+      "pages": 134,
+      "images": 268,
+      "greyscale": 3
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "source_corpus": "CORD",
+      "pages": 298,
+      "images": 1024,
+      "greyscale": 0
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "source_corpus": "WildReceipt",
+      "pages": 687,
+      "images": 1957,
+      "greyscale": 18
+    },
+    {
+      "split": "train",
+      "dataset": "doctwin",
+      "source_corpus": "XFUND",
+      "pages": 625,
+      "images": 2486,
+      "greyscale": 55
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "source_corpus": "CORD",
+      "pages": 125,
+      "images": 250,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "source_corpus": "SROIE",
+      "pages": 55,
+      "images": 114,
+      "greyscale": 32
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "source_corpus": "WildReceipt",
+      "pages": 68,
+      "images": 136,
+      "greyscale": 1
+    },
+    {
+      "split": "val",
+      "dataset": "aiforge-v1",
+      "source_corpus": "XFUND",
+      "pages": 139,
+      "images": 278,
+      "greyscale": 11
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "source_corpus": "CORD",
+      "pages": 93,
+      "images": 341,
+      "greyscale": 0
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "source_corpus": "WildReceipt",
+      "pages": 71,
+      "images": 215,
+      "greyscale": 1
+    },
+    {
+      "split": "val",
+      "dataset": "doctwin",
+      "source_corpus": "XFUND",
+      "pages": 174,
+      "images": 678,
+      "greyscale": 17
+    }
+  ]
+}
