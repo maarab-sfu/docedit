@@ -108,3 +108,4 @@ def test_time_model_skips_warmup_and_reports_ms(tmp_path):
     assert out["pages_timed"] == 3
     assert 0 < out["ms_per_page"]["median"] <= out["ms_per_page"]["max"]
     assert out["megapixels_median"] == round(320 * 640 / 1e6, 2)
+    assert set(out["ms_median_by_step"]) == {"decode", "preprocess", "model"}

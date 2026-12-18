@@ -1,0 +1,32 @@
+{
+  "model": {
+    "model": "DocTwin-Det (released weights)",
+    "ckpt": "data/raw/doctwin/models/doctwin-det/seed0/best.pth",
+    "ckpt_sha256": "272cf6e4c55db1d9fe52646e948935926c94f467799617c66f35e41502a177aa",
+    "preprocessing": "squash to 512x512, PIL bilinear, ImageNet",
+    "score": "sigmoid(cls_logit)",
+    "device": "cpu",
+    "epoch": 25,
+    "ckpt_val_auc": 0.9831894040327187,
+    "seed": 0,
+    "trained_on": "doctwin_data/train_v1"
+  },
+  "hardware": {
+    "cpu": "AMD Ryzen 7 8700F 8-Core Processor",
+    "logical_cpus": 16,
+    "torch_threads": 2,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128"
+  },
+  "what": "read PNG + preprocess + model, batch 1, CPU, validation pages",
+  "pages_timed": 100,
+  "warmup_pages": 5,
+  "ms_per_page": {
+    "median": 509.1,
+    "p90": 593.1,
+    "mean": 505.9,
+    "max": 701.4
+  },
+  "ms_decode_median": 44.6,
+  "megapixels_median": 8.7
+}

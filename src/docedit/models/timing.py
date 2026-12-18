@@ -47,19 +47,23 @@ def sample_pages(manifest: Path, n: int) -> list[str]:
 
 def time_model(det, paths: list[str], data_root: Path, warmup: int = 5) -> dict:
     prep = det.preparer()
-    times, decode, sizes = [], [], []
+    times, decode, preps, sizes = [], [], [], []
     for i, rel in enumerate(paths):
         t0 = time.perf_counter()
         with Image.open(data_root / rel) as im:
             img = im.convert("RGB")
         t1 = time.perf_counter()
-        det.score_prepared(prep(img)[None])
+        x = prep(img)[None]
         t2 = time.perf_counter()
+        det.score_prepared(x)
+        t3 = time.perf_counter()
         if i >= warmup:
-            times.append(t2 - t0)
+            times.append(t3 - t0)
             decode.append(t1 - t0)
+            preps.append(t2 - t1)
             sizes.append(img.width * img.height)
     ms = np.asarray(times) * 1000
+    model = ms - (np.asarray(decode) + np.asarray(preps)) * 1000
     return {
         "pages_timed": len(times),
         "warmup_pages": warmup,
@@ -69,7 +73,11 @@ def time_model(det, paths: list[str], data_root: Path, warmup: int = 5) -> dict:
             "mean": round(float(ms.mean()), 1),
             "max": round(float(ms.max()), 1),
         },
-        "ms_decode_median": round(float(np.median(decode) * 1000), 1),
+        "ms_median_by_step": {
+            "decode": round(float(np.median(decode) * 1000), 1),
+            "preprocess": round(float(np.median(preps) * 1000), 1),
+            "model": round(float(np.median(model)), 1),
+        },
         "megapixels_median": round(float(np.median(sizes)) / 1e6, 2),
     }
 
