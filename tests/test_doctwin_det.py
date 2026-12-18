@@ -96,3 +96,15 @@ def test_matches_doctwin_reference_code_on_real_pages():
     with torch.no_grad():
         want = torch.sigmoid(ref(torch.stack([ref_pre(i) for i in imgs]))[0]).numpy()
     np.testing.assert_allclose(score_images(ours, imgs), want, rtol=1e-5, atol=1e-6)
+
+
+def test_time_model_skips_warmup_and_reports_ms(tmp_path):
+    from docedit.models.timing import time_model
+
+    det = DocTwinDet(_ckpt(tmp_path), device="cpu", batch_size=1)
+    for i in range(4):
+        receipt(i, i).save(tmp_path / f"p{i}.png")
+    out = time_model(det, [f"p{i}.png" for i in range(4)], tmp_path, warmup=1)
+    assert out["pages_timed"] == 3
+    assert 0 < out["ms_per_page"]["median"] <= out["ms_per_page"]["max"]
+    assert out["megapixels_median"] == round(320 * 640 / 1e6, 2)

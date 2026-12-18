@@ -221,3 +221,16 @@ Two changes so that large pages fit in 16 GB. Each changes only float rounding:
 GPU memory is capped at 92% while TruFor runs. Without the cap, Windows spills GPU memory into system RAM and a run crawls instead of failing.
 
 **Cost to plan for.** On a 20-page smoke run (val, dev only, not a result), TruFor took about 2.8 s per undamaged image, because of the large DocTwin pages. All 20 damage conditions would take about 20 hours on validation, and about 5 hours per condition on the test set. TruFor's test conditions must therefore be chosen before week 3, together with D2.
+
+## 2026-12-18: Rule 4 reproduction
+
+**D60. DocTwin-Det's published per-corpus scores are reproduced within 0.05 points.** We checked the targets against the paper's PDF (arXiv 2612.17277v1). Table 5 (page 19) gives detection AUC by corpus, "all scopes and generators pooled within a corpus, each against its own matched negatives", mean of three seeds. Its DocTwin-Det row matches D32. DocILE (0.850) is not a target (D9).
+
+The single rule 4 run (`results/test_runs.jsonl`): released weights, seeds 0, 1 and 2, DocTwin-Bench without DocILE (5,985 images), undamaged. Summary: `results/rule4_reproduction.json`, made by `python -m docedit.summarize rule4` from the three per-seed reports.
+- Mean of three seeds against the paper: CORD 0.8165 (0.816), SROIE 0.8929 (0.893), WildReceipt 0.8779 (0.878), XFUND 0.8670 (0.867), Ghega 0.8772 (0.877). Largest gap 0.05 points, against a tolerance of 2. **evaluate.py reproduces the published scores.**
+- Numbers the paper reports *with* DocILE, so not comparable, kept for the record: held-out macro 0.695 (paper 0.665), mean of all cells 0.879 (paper 0.873), untouched genuine pages flagged 7.7% (paper 6.8%), all genuine pages flagged 6.9% (paper FAR 6.1%). The FAR in Table 3 is on all genuine twins at threshold 0.5. The 6.8% in Table 4 is on untouched originals only.
+- Only 3 DocTwin-Bench pages have a copy in DocTwin's own train or val data.
+
+Provenance note: all three runs used commit `90bfe2c`, with no code changes. Seeds 1 and 2 are marked `dirty` because seed 0 had already written its report into `results/`. `evaluate.py` now reads the git state at the start of a run and ignores `results/`.
+
+This run is not used to make any choice about our model (rule 4).

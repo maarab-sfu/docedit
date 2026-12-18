@@ -175,13 +175,20 @@ def _report_dataset(
 
 
 def _git() -> dict:
+    """Commit and whether the code was changed, read at the start of a run.
+
+    Files under ``results/`` are ignored: earlier runs write there, and that
+    is not a change to the code that produced the scores.
+    """
+
     def run(*a: str) -> str:
         try:
             return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
         except OSError:
             return ""
 
-    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain"))}
+    status = run("status", "--porcelain", "--", ".", ":(exclude)results")
+    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(status)}
 
 
 def environment() -> dict:
@@ -276,6 +283,7 @@ def evaluate(args: argparse.Namespace, det: Detector | None = None) -> dict:
     flagged = flagged_test_pages(args.pairs) if args.model == "doctwin-det" else set()
 
     started = datetime.now(UTC).isoformat(timespec="seconds")
+    git = _git()
     results, all_scores, timing = {}, [], {}
     pool = (
         ProcessPoolExecutor(args.workers, initializer=_init_worker, initargs=(det.preparer(),))
@@ -305,7 +313,7 @@ def evaluate(args: argparse.Namespace, det: Detector | None = None) -> dict:
         "datasets": sorted(rows["dataset"].unique()),
         "started": started,
         "command": " ".join(sys.argv),
-        "git": _git(),
+        "git": git,
         "environment": environment(),
         "model": det.describe(),
         "manifest": {

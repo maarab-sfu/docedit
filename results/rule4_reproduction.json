@@ -1,0 +1,164 @@
+{
+  "what": "Rule 4 check: DocTwin-Det (released weights) on DocTwin-Bench without DocILE, undamaged, per-corpus detection AUC (D33), mean of seeds",
+  "paper_source": "arXiv 2612.17277v1, Table 5, DocTwin-Det row (mean of three seeds)",
+  "reports": [
+    "doctwin-det-s0_test_rule4",
+    "doctwin-det-s1_test_rule4",
+    "doctwin-det-s2_test_rule4"
+  ],
+  "commits": [
+    "90bfe2c45515bed48cfb2c93b5d055e6b1554b69"
+  ],
+  "per_corpus": {
+    "CORD": {
+      "paper": 0.816,
+      "ours_per_seed": [
+        0.8022,
+        0.8248,
+        0.8226
+      ],
+      "ours": {
+        "mean": 0.8165,
+        "sd": 0.0125
+      },
+      "diff_points": 0.05,
+      "n_fake": 398,
+      "auc_ci_seed0": {
+        "lo": 0.7689009144847528,
+        "hi": 0.8366923502223425,
+        "draws": 2000
+      }
+    },
+    "SROIE": {
+      "paper": 0.893,
+      "ours_per_seed": [
+        0.9017,
+        0.8872,
+        0.8899
+      ],
+      "ours": {
+        "mean": 0.8929,
+        "sd": 0.0077
+      },
+      "diff_points": -0.01,
+      "n_fake": 1087,
+      "auc_ci_seed0": {
+        "lo": 0.8846887366778055,
+        "hi": 0.9169758592523363,
+        "draws": 2000
+      }
+    },
+    "WildReceipt": {
+      "paper": 0.878,
+      "ours_per_seed": [
+        0.878,
+        0.8805,
+        0.8751
+      ],
+      "ours": {
+        "mean": 0.8779,
+        "sd": 0.0027
+      },
+      "diff_points": -0.01,
+      "n_fake": 797,
+      "auc_ci_seed0": {
+        "lo": 0.8588044657396718,
+        "hi": 0.8969350042906602,
+        "draws": 2000
+      }
+    },
+    "XFUND": {
+      "paper": 0.867,
+      "ours_per_seed": [
+        0.8811,
+        0.8568,
+        0.8631
+      ],
+      "ours": {
+        "mean": 0.867,
+        "sd": 0.0126
+      },
+      "diff_points": 0.0,
+      "n_fake": 982,
+      "auc_ci_seed0": {
+        "lo": 0.8685959138920383,
+        "hi": 0.893914316673822,
+        "draws": 2000
+      }
+    },
+    "Ghega": {
+      "paper": 0.877,
+      "ours_per_seed": [
+        0.8841,
+        0.8724,
+        0.875
+      ],
+      "ours": {
+        "mean": 0.8772,
+        "sd": 0.0062
+      },
+      "diff_points": 0.02,
+      "n_fake": 1134,
+      "auc_ci_seed0": {
+        "lo": 0.8763509246473643,
+        "hi": 0.8914907367102766,
+        "draws": 2000
+      }
+    }
+  },
+  "max_abs_diff_points": 0.05,
+  "tolerance_points": 2.0,
+  "reproduced": true,
+  "not_comparable_to_paper": {
+    "note": "These include DocILE in the paper, so they are reported, not matched.",
+    "cells": {
+      "multi-field-splice/flux.2-klein": {
+        "mean": 0.9847,
+        "sd": 0.0014
+      },
+      "multi-field-splice/qwen-image-edit": {
+        "mean": 0.7146,
+        "sd": 0.0203
+      },
+      "page-regen/flux.2-klein": {
+        "mean": 0.9769,
+        "sd": 0.0023
+      },
+      "page-regen/qwen-image-edit": {
+        "mean": 0.9614,
+        "sd": 0.0053
+      },
+      "single-field-splice/flux.2-klein": {
+        "mean": 0.9617,
+        "sd": 0.0047
+      },
+      "single-field-splice/qwen-image-edit": {
+        "mean": 0.6754,
+        "sd": 0.0124
+      }
+    },
+    "held_out_macro": {
+      "mean": 0.695,
+      "sd": 0.0162
+    },
+    "macro_all_cells": {
+      "mean": 0.8791,
+      "sd": 0.007
+    },
+    "genuine_flagged_untouched": {
+      "mean": 0.0774,
+      "sd": 0.0083
+    },
+    "genuine_flagged_all": {
+      "mean": 0.0693,
+      "sd": 0.008
+    },
+    "paper": {
+      "held_out": 0.665,
+      "avg": 0.873,
+      "flagged_untouched": 0.068,
+      "far_all_genuine": 0.061,
+      "source": "Table 4 (held-out, untouched) and Table 3 (avg, FAR)"
+    }
+  }
+}
