@@ -91,3 +91,13 @@ The sources were checked on 2026-12-17 against their dataset cards, repos and th
 **D38. All of DocTwin-Bench is locked, including its FLUX.2-klein part.** Only the rule 4 check runs on it before week 3. DocTwin's own AIForge-Doc score (0.769) was measured on v1.0.0's test split (812 forgeries; v1.0.2 has 781), so we do not try to reproduce it.
 
 **D39. The DocTwin-Det overlap trap still applies.** The weights were not trained on AIForge-Doc. But they were trained on the training splits of CORD, XFUND, WildReceipt and DocILE, and v2 draws pages from the same corpora. The shared-page hashes flag v2 pages that match DocTwin-Train, and those pages are reported separately when DocTwin-Det is scored.
+
+**D33, resolved (2026-12-18). Detection AUC, as defined in DocTwin's `eval/metrics.py` (commit `40dd38a`, read only, not run):**
+- A *cell* is one edit type (F1, F2 or F3) × one generator. Each forgery in the cell brings its own matched twin from its negative pool: the untouched original for F2 and F3, the resized original for F1. Forgeries without a twin are left out.
+- Cell AUC is ordinary ROC AUC (`sklearn.metrics.roc_auc_score`) over the cell's forgeries plus one twin row *per forgery*. A twin shared by several forgeries appears once for each of them.
+- The headline ("Avg") is the unweighted mean of the cell AUCs. "Held-out" (0.665) is the mean over the F2 and F3 cells of Qwen-Image-Edit.
+- The per-corpus AUC (Table 5) uses the same rule on every forgery from one corpus, with all cells pooled.
+- The 95% interval is a bootstrap with 2,000 draws, resampling pages (`boot_group`, else `doctwin_id`).
+- The paired win rate (forgery score > twin score, ties count 0.5) is reported separately. It is not the AUC.
+
+`evaluate.py` implements exactly this, and a unit test checks it against hand-computed values. *Why:* the reproduction check is only meaningful if the metric is identical.
