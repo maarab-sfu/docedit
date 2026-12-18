@@ -163,7 +163,7 @@ def write_lock(lock: dict, path: str | Path = LOCK_PATH) -> None:
             )
         return  # same test split: keep the original file and its date
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def check_lock(df: pd.DataFrame, path: str | Path = LOCK_PATH) -> None:
@@ -287,7 +287,9 @@ def make_splits(
     }
     write_manifest(out, out_manifest)
     results.mkdir(parents=True, exist_ok=True)
-    (results / "splits.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (results / "splits.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     moved.to_csv(results / "splits_moved_to_val.csv", index=False, lineterminator="\n")
     write_lock(make_lock(out), results / "test_lock.json")
     check_lock(out, results / "test_lock.json")

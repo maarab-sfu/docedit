@@ -275,7 +275,9 @@ def summarize(
 def write_report(summary: dict, pairs: pd.DataFrame, out_dir: str | Path) -> None:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "shared_pages.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (out / "shared_pages.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     pairs.to_csv(out / "shared_pages_pairs.csv", index=False, lineterminator="\n")
 
 
