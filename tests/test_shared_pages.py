@@ -9,6 +9,7 @@ from PIL import Image
 
 from docedit.data.manifest import (
     HASH_BITS,
+    EditScope,
     Label,
     ManifestRow,
     Split,
@@ -133,6 +134,7 @@ def _build_world(root):
                 dataset_version="1",
                 source_corpus="CORD" if page_id.endswith(("t0", "t1", "jpeg")) else "SROIE",
                 generator="gen" if label is Label.EDITED else None,
+                edit_scope=EditScope.SINGLE_FIELD_SPLICE if label is Label.EDITED else None,
                 label=label,
                 path=rel,
                 boxes=boxes,

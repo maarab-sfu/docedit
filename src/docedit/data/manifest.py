@@ -43,6 +43,14 @@ class Split(StrEnum):
     DROPPED = "dropped"  # removed by the shared-page check; kept for the report
 
 
+class EditScope(StrEnum):
+    """What kind of edit made the image. One vocabulary for every dataset."""
+
+    SINGLE_FIELD_SPLICE = "single-field-splice"  # DocTwin F2; AIForge-Doc forgeries
+    MULTI_FIELD_SPLICE = "multi-field-splice"  # DocTwin F3
+    PAGE_REGEN = "page-regen"  # DocTwin F1: whole page redrawn, one value changed
+
+
 Box = tuple[int, int, int, int]  # x0, y0, x1, y1 in pixels; x1 and y1 exclusive
 
 
@@ -57,6 +65,8 @@ class ManifestRow(BaseModel):
     dataset_version: str
     source_corpus: str
     generator: str | None
+    edit_scope: EditScope | None = None
+    twin_id: str | None = None  # the genuine image this edit is scored against
     label: Label
     path: str
     boxes: tuple[Box, ...] = ()
@@ -112,8 +122,10 @@ class ManifestRow(BaseModel):
                 raise ValueError("a genuine image has no generator")
             if self.boxes or self.mask_path is not None:
                 raise ValueError("a genuine image has no edit boxes or mask")
-        elif not self.generator:
-            raise ValueError("an edited image needs a generator")
+            if self.edit_scope is not None or self.twin_id is not None:
+                raise ValueError("a genuine image has no edit scope or twin")
+        elif not self.generator or self.edit_scope is None:
+            raise ValueError("an edited image needs a generator and an edit scope")
         for x0, y0, x1, y1 in self.boxes:
             if not (0 <= x0 < x1 <= self.width and 0 <= y0 < y1 <= self.height):
                 raise ValueError(f"box {(x0, y0, x1, y1)} is empty or outside the image")
@@ -130,6 +142,8 @@ _SCHEMA = pa.schema(
         ("dataset_version", pa.string()),
         ("source_corpus", pa.string()),
         ("generator", pa.string()),
+        ("edit_scope", pa.string()),
+        ("twin_id", pa.string()),
         ("label", pa.string()),
         ("path", pa.string()),
         ("boxes", pa.string()),  # JSON list of [x0, y0, x1, y1]
@@ -192,6 +206,19 @@ def check_frame(df: pd.DataFrame) -> None:
     dup_path = df["path"][df["path"].duplicated()]
     if not dup_path.empty:
         raise ManifestError(f"duplicate path: {sorted(set(dup_path))[:5]}")
+
+    # A twin must be a genuine image of the same page.
+    edited = df[df["twin_id"].notna()]
+    if not edited.empty:
+        by_id = df.set_index("image_id")
+        known = edited["twin_id"].isin(by_id.index)
+        if not known.all():
+            raise ManifestError(f"twin_id not found: {list(edited.loc[~known, 'twin_id'][:5])}")
+        twins = by_id.loc[edited["twin_id"]]
+        if (twins["label"].to_numpy() != Label.GENUINE.value).any():
+            raise ManifestError("twin_id must point to a genuine image")
+        if (twins["page_id"].to_numpy() != edited["page_id"].to_numpy()).any():
+            raise ManifestError("twin_id must point to an image of the same page")
 
     # Rule 5: a page and all its edited copies share one split.
     splits_per_page = df.groupby("page_id")["split"].nunique()

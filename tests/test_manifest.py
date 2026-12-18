@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from docedit.data.manifest import (
     COLUMNS,
+    EditScope,
     Label,
     ManifestError,
     ManifestRow,
@@ -47,6 +48,7 @@ def edited(**kw) -> ManifestRow:
         path="toy/img2.png",
         label=Label.EDITED,
         generator="gen-a",
+        edit_scope=EditScope.SINGLE_FIELD_SPLICE,
         boxes=((10, 10, 40, 20),),
     )
     base.update(kw)
@@ -66,6 +68,8 @@ def test_valid_rows():
     [
         dict(generator="gen-a"),  # genuine with a generator
         dict(boxes=((0, 0, 5, 5),)),  # genuine with a box
+        dict(edit_scope=EditScope.PAGE_REGEN),  # genuine with an edit scope
+        dict(twin_id="img0"),  # genuine with a twin
         dict(sha256="ABC"),
         dict(phash="xyz"),
         dict(phash="0" * 16),  # 64-bit hashes are too small (D23)
@@ -87,6 +91,7 @@ def test_bad_genuine_rows(kw):
     "kw",
     [
         dict(generator=None),
+        dict(edit_scope=None),
         dict(boxes=((10, 10, 10, 20),)),  # zero width
         dict(boxes=((90, 10, 101, 20),)),  # past the right edge
         dict(boxes=((-1, 0, 5, 5),)),
@@ -155,3 +160,13 @@ def test_describe_image(tmp_path):
     assert (info["width"], info["height"], info["is_greyscale"]) == (30, 20, False)
     assert len(info["sha256"]) == 64
     row(**info, path="toy/a.png")  # facts plug straight into a row
+
+
+def test_twin_must_be_genuine_on_same_page():
+    to_frame([row(), edited(twin_id="img1")])
+    with pytest.raises(ManifestError, match="not found"):
+        to_frame([row(), edited(twin_id="nope")])
+    with pytest.raises(ManifestError, match="same page"):
+        to_frame([row(page_id="p9"), edited(twin_id="img1")])
+    with pytest.raises(ManifestError, match="genuine"):
+        to_frame([row(), edited(twin_id="img3"), edited(image_id="img3", path="toy/img3.png")])

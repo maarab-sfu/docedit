@@ -101,3 +101,11 @@ The sources were checked on 2026-12-17 against their dataset cards, repos and th
 - The paired win rate (forgery score > twin score, ties count 0.5) is reported separately. It is not the AUC.
 
 `evaluate.py` implements exactly this, and a unit test checks it against hand-computed values. *Why:* the reproduction check is only meaningful if the metric is identical.
+
+## 2026-12-18: Manifest additions and the v2 converter
+
+**D40. The manifest gains `edit_scope` and `twin_id`.** `edit_scope` uses one vocabulary for every dataset: `single-field-splice` (DocTwin F2 and all AIForge-Doc forgeries), `multi-field-splice` (F3) and `page-regen` (F1). `twin_id` names the genuine image that an edit is scored against. It must be genuine and on the same page. *Why:* DocTwin's AUC scores each forgery against its own twin, and an F1 forgery's twin is the resized original, not the untouched one. So the link must be stored, not inferred from `page_id`. Per-scope reporting is required by rule 7.
+
+**D41. The v2 converter keeps only the final test rows.** Each of the 602 cross-generation test forgeries becomes an edited row plus its genuine twin, all with split `test`. The 2,464 other v2 rows never enter a manifest. *Why:* v2 is used only for the final test (D30), so other v2 rows have no role.
+
+First real numbers (not results, just data facts): 602 forgeries and 602 twins on 600 pages. Corpora: WildReceipt 260, CORD 197, XFUND 84, SROIE 61. 38 genuine twins are pure greyscale and no forgery is, which confirms the colour shortcut. 153 test forgeries use CORD *training-split* pages and 66 use XFUND *training-split* pages, which DocTwin-Train also draws on, so the shared-page check is expected to drop some DocTwin-Train pages.
