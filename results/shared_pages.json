@@ -1,0 +1,230 @@
+{
+  "rule": {
+    "max_phash": 0.3,
+    "max_dhash": 0.19,
+    "trim_tolerance": 40,
+    "near_miss_margin": 0.05
+  },
+  "hash_bits": 1024,
+  "manifest_digest_before": "62266fd00506b94453ebac5686a4fa605488a8fb2bef28507202621296392fee",
+  "manifest_digest_after": "fd76cf1d4bafcbbadbbf2bb8ebea5599ee60e70fc5a1c287fa132112d08dce3d",
+  "compared": {
+    "query_images": 14016,
+    "test_images": 7189
+  },
+  "pairs": {
+    "matched": 9557,
+    "matched_exact": 781,
+    "matched_perceptual_only": 8776,
+    "near_misses": 4591
+  },
+  "dropped": {
+    "pages": 916,
+    "images": 2203,
+    "by_dataset": [
+      {
+        "dataset": "aiforge-v1",
+        "pages": 627,
+        "images": 1266
+      },
+      {
+        "dataset": "doctwin",
+        "pages": 289,
+        "images": 937
+      }
+    ],
+    "by_source_corpus": [
+      {
+        "source_corpus": "CORD",
+        "pages": 205,
+        "images": 568
+      },
+      {
+        "source_corpus": "SROIE",
+        "pages": 272,
+        "images": 556
+      },
+      {
+        "source_corpus": "WildReceipt",
+        "pages": 317,
+        "images": 722
+      },
+      {
+        "source_corpus": "XFUND",
+        "pages": 122,
+        "images": 357
+      }
+    ],
+    "by_dataset_and_corpus": [
+      {
+        "dataset": "aiforge-v1",
+        "source_corpus": "CORD",
+        "pages": 102,
+        "images": 204
+      },
+      {
+        "dataset": "aiforge-v1",
+        "source_corpus": "SROIE",
+        "pages": 272,
+        "images": 556
+      },
+      {
+        "dataset": "aiforge-v1",
+        "source_corpus": "WildReceipt",
+        "pages": 194,
+        "images": 388
+      },
+      {
+        "dataset": "aiforge-v1",
+        "source_corpus": "XFUND",
+        "pages": 59,
+        "images": 118
+      },
+      {
+        "dataset": "doctwin",
+        "source_corpus": "CORD",
+        "pages": 103,
+        "images": 364
+      },
+      {
+        "dataset": "doctwin",
+        "source_corpus": "WildReceipt",
+        "pages": 123,
+        "images": 334
+      },
+      {
+        "dataset": "doctwin",
+        "source_corpus": "XFUND",
+        "pages": 63,
+        "images": 239
+      }
+    ]
+  },
+  "test_pages_with_a_match": [
+    {
+      "dataset": "aiforge-v2",
+      "pages": 300,
+      "images": 601
+    },
+    {
+      "dataset": "doctwin",
+      "pages": 525,
+      "images": 2834
+    }
+  ],
+  "nearest_phash_histogram": {
+    "bin_edges": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.34,
+      0.36,
+      0.38,
+      0.4,
+      0.42,
+      0.44,
+      0.46,
+      0.48,
+      0.5
+    ],
+    "counts": [
+      1573,
+      275,
+      105,
+      38,
+      25,
+      15,
+      18,
+      22,
+      24,
+      41,
+      35,
+      51,
+      53,
+      45,
+      37,
+      42,
+      57,
+      80,
+      92,
+      279,
+      1448,
+      6344,
+      3317,
+      0,
+      0
+    ],
+    "note": "Distance from each compared image to its closest test image. A clear gap between low and high values supports the threshold."
+  },
+  "nearest_dhash_histogram": {
+    "bin_edges": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.34,
+      0.36,
+      0.38,
+      0.4,
+      0.42,
+      0.44,
+      0.46,
+      0.48,
+      0.5
+    ],
+    "counts": [
+      1818,
+      83,
+      93,
+      69,
+      75,
+      49,
+      39,
+      47,
+      50,
+      57,
+      92,
+      91,
+      154,
+      241,
+      291,
+      402,
+      650,
+      929,
+      1463,
+      2344,
+      3147,
+      1706,
+      126,
+      0,
+      0
+    ]
+  }
+}

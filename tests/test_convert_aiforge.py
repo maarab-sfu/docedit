@@ -4,7 +4,9 @@ import pytest
 
 from docedit.data.convert_aiforge import (
     GENERATOR,
+    V1_ROOT,
     V2_PACKAGE,
+    convert_v1,
     convert_v2,
     inclusive_to_exclusive,
 )
@@ -86,3 +88,55 @@ def test_unknown_generator_stops(tmp_path):
     _fake_v2(tmp_path, [("000000001", "000000001", "testing", "testing", "mystery-tool")])
     with pytest.raises(ValueError, match="unknown generator"):
         convert_v2(tmp_path)
+
+
+def _fake_v1(root, specs):
+    """A tiny v1 release. specs: (spec_id, page, split, tool)."""
+    base = root / V1_ROOT
+    for kind in ("images", "masks", "authentic"):
+        (base / "TrainingSet" / kind).mkdir(parents=True, exist_ok=True)
+    meta = []
+    for i, (spec, page, split, tool) in enumerate(specs):
+        name = f"{i:09d}.png"
+        img = receipt(page, page)
+        img.save(base / "TrainingSet" / "authentic" / name)
+        edit_field(img, total_box(img), "2.00").save(base / "TrainingSet" / "images" / name)
+        img.convert("L").save(base / "TrainingSet" / "masks" / name)
+        meta.append(
+            {
+                "spec_id": spec,
+                "image_id": f"sroie_{i}",
+                "source_dataset": "sroie",
+                "bbox_xyxy": [1, 2, 30, 40],
+                "assigned_tool": tool,
+                "split": split,
+                "image": f"TrainingSet/images/{name}",
+                "mask": f"TrainingSet/masks/{name}",
+                "authentic": f"TrainingSet/authentic/{name}",
+                "page_sha256": f"{page:064x}",
+            }
+        )
+    (base / "metadata.jsonl").write_text("\n".join(json.dumps(m) for m in meta) + "\n")
+
+
+def test_convert_v1_splits_by_generator_and_page(tmp_path):
+    _fake_v1(
+        tmp_path,
+        [
+            ("001", 1, "training", "gemini-nano"),
+            ("002", 2, "training", "qwen-inpaint"),
+            ("003", 3, "training", "gemini-nano"),  # page 3 also has an Ideogram edit
+            ("004", 3, "training", "qwen-inpaint"),
+            ("005", 5, "testing", "gemini-nano"),  # v1 test pages are the v2 test pages
+        ],
+    )
+    df = convert_v1(tmp_path)
+    edited = df[df["label"] == Label.EDITED.value].set_index("image_id")
+    assert "aiforge-v1:005:edited" not in edited.index
+    assert edited.loc["aiforge-v1:001:edited", "split"] == Split.TRAIN.value
+    assert edited.loc["aiforge-v1:002:edited", "split"] == Split.VAL.value
+    assert edited.loc["aiforge-v1:002:edited", "generator"] == "ideogram-v2"
+    # D6: the Gemini edit of a page that Ideogram also edited goes to validation
+    assert edited.loc["aiforge-v1:003:edited", "split"] == Split.VAL.value
+    train = df[df["split"] == Split.TRAIN.value]
+    assert set(train["generator"].dropna()) == {"gemini-2.5-flash-image"}

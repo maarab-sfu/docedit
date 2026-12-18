@@ -302,7 +302,7 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--manifest", required=True, help="input manifest (.parquet)")
+    ap.add_argument("--manifest", required=True, nargs="+", help="input manifests (.parquet)")
     ap.add_argument("--data-root", required=True, help="folder that manifest paths start from")
     ap.add_argument("--out-manifest", required=True, help="where to write the cleaned manifest")
     ap.add_argument("--report-dir", default="results", help="where to write the report")
@@ -311,7 +311,8 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
 
     rule = MatchRule(max_phash=args.max_phash, max_dhash=args.max_dhash)
-    before = add_hashes(read_manifest(args.manifest), args.data_root, rule)
+    frames = [read_manifest(m) for m in args.manifest]
+    before = add_hashes(pd.concat(frames, ignore_index=True), args.data_root, rule)
     after, pairs, nearest = drop_shared_pages(before, rule)
     summary = summarize(before, after, pairs, nearest, rule)
     write_manifest(after, args.out_manifest)

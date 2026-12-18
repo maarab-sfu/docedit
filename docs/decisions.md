@@ -135,3 +135,17 @@ Data facts, without DocILE (no pixels are shipped):
 Preview facts, before v1:
 - 272 of the 600 v2 test pages (45%) also appear in DocTwin's train or val data. The DocTwin-Det overlap trap (D39) is large.
 - DocTwin's own split leaks too: at least one DocTwin-Bench page also appears in DocTwin-Train.
+
+## 2026-12-18: v1 converter and the full shared-page check
+
+**D45. v1 converter.** Only v1's `training` split is used. Its `testing` pages are the pages of the v2 final test (D30). Ideogram v2 forgeries go to validation (D31). The 4 pages edited by both tools go to validation as a whole (D6). Pages are identified by the full `page_sha256`. A truncated hash collided in a unit test, so the full hash is kept.
+
+**D46. Full shared-page check, run once with the D44 rule.** Command: `python -m docedit.data.shared_pages --manifest data/manifests/aiforge-v1.parquet data/manifests/aiforge-v2.parquet data/manifests/doctwin.parquet --data-root data --out-manifest data/manifests/all_clean.parquet --report-dir results`. Report: `results/shared_pages.json` and `results/shared_pages_pairs.csv`.
+- 14,016 training and validation images were compared with 7,189 test images.
+- **916 pages (2,203 images) were dropped**: 627 v1 pages (SROIE 272, WildReceipt 194, CORD 102, XFUND 59) and 289 DocTwin pages.
+- **300 of the 600 v2 test pages** and 525 DocTwin-Bench pages had a copy in training or validation data.
+- Review of the 57 pages that were kept but had a near miss: every one checked by eye was a *different* receipt from the same shop, or a form on the same template. Examples: Evergreen Light No. 142507 vs No. 139110, and Unihakka receipts with different dates and items. No copy was found among them. The rule stands.
+
+**Known limit: same-shop receipts.** SROIE has many receipts from the same shops, and some of those shops appear in both training and test data. These are different pages, so the shared-page rule allows them. But they share printer, font and layout, which may make the test slightly easier than a truly new shop. This is reported as a limitation, not fixed.
+
+After the check, the Ideogram validation set shrinks from 327 to **245 forgeries**. Validation intervals will be wider than the ±0.04 expected in D31.
