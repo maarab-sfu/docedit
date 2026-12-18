@@ -202,3 +202,13 @@ Visual check (`python -m docedit.damage.preview --manifest data/manifests/splits
 - "Genuine pages flagged" is reported for untouched genuine pages (the D35 baseline) and for all genuine pages, including DocTwin's resampled ones.
 
 CI now installs CPU PyTorch, so the wrapper tests run there too.
+
+**D58. TruFor runs in process on the GPU, not in Docker on CPU (changes D34).** DocTwin ran TruFor the same way (`eval/baselines/run_trufor.py`): TruFor's own network from `test_docker/src` (commit `ae54475`), on a current PyTorch, at native resolution, score `sigmoid(det)`. Weights: `TruFor_weights.zip`, MD5 `7bee48f3476c75616c3c5721ab256ff8` as published (SHA-256 `953f1f7e…`). The checkpoint loads with `weights_only=True`; only numpy scalar and dtype types are allowed, which carry data, not code. Code and weights stay in `third_party/` and `data/` (D13).
+*Why not Docker on CPU:* the image pins PyTorch 1.11 with CUDA 11.3, which cannot use this GPU. On CPU a full page would take tens of seconds and need more than this machine's 15.6 GB of RAM.
+
+Two changes so that large pages fit in 16 GB. Each changes only float rounding:
+- Attention is computed in chunks of queries. The original builds one matrix of about 18 GB on a 2480 × 3508 page. Softmax is per query row, so chunking gives the same output. A unit test checks this against TruFor's formula.
+- cuDNN is on, deterministic, without autotuning, and TF32 is off. TruFor's config turns cuDNN off, and the fallback convolution then needs a 20 GiB workspace. With TF32 left on, scores moved by up to 0.0022, so it is off.
+- Check: on 8 validation pages, scores with these changes differ from TruFor's original settings by at most 9e-8.
+
+**Open: the largest pages still do not fit.** The limit is about 7 MP. Pages at or under 7 MP: v2 test 83%, DocTwin-Bench 48%, v1 val 55%, DocTwin val 40%. The largest page is 35 MP. How to handle bigger pages is not decided yet.
