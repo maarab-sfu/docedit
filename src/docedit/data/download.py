@@ -13,7 +13,7 @@ Layout under the data root::
 
 Usage::
 
-    python -m docedit.data.download doctwin aiforge-v2 --data-root data --yes
+    python -m docedit.data.download doctwin aiforge-v2 aiforge-v2-full --data-root data --yes
 """
 
 from __future__ import annotations
@@ -65,6 +65,31 @@ SOURCES: dict[str, HfSource] = {
         revision="cc5ba8d8920cfa18395c9e4604500aa3ba2d458f",  # v2.0.2
         checksum_file="checksums.sha256",
         note="CC BY-NC-SA 4.0. Genuine pages are only in the Google Drive package.",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class GDriveSource:
+    file_id: str
+    filename: str
+    sha256: str  # of the downloaded file, so a changed upload is caught
+    size_bytes: int
+    checksum_files: tuple[str, ...]  # inside the unpacked archive
+    note: str = ""
+
+
+GDRIVE_SOURCES: dict[str, GDriveSource] = {
+    "aiforge-v2-full": GDriveSource(
+        file_id="14rUt2SIOHSSEW_gYeywIaXtRTaYcwr4T",
+        filename="full_package.zip",
+        sha256="e5bd2e78e8c6892a7e8d999f2fc31da6c9a652b13ebd537e28e7e07d9adf41ce",
+        size_bytes=6_692_541_576,
+        checksum_files=(
+            "AIForge-Doc-v2.0.2/checksums.sha256",
+            "AIForge-Doc-v2.0.2/checksums-authentic.sha256",
+        ),
+        note="AIForge-Doc v2.0.2 full package: the only source of v2's genuine pages.",
     ),
 }
 
@@ -149,6 +174,25 @@ def safe_extract(archive: Path, dest: Path) -> int:
     return len(members)
 
 
+def safe_extract_zip(archive: Path, dest: Path) -> int:
+    """Unpack a zip archive, refusing absolute paths, drive letters and ``..``."""
+    import zipfile
+
+    marker = dest / f".{archive.name}.done"
+    if marker.exists():
+        return 0
+    with zipfile.ZipFile(archive) as zf:
+        names = zf.namelist()
+        for n in names:
+            parts = n.replace("\\", "/").split("/")
+            if n.startswith(("/", "\\")) or ":" in n or ".." in parts:
+                raise ValueError(f"unsafe path in {archive.name}: {n!r}")
+        dest.mkdir(parents=True, exist_ok=True)
+        zf.extractall(dest)
+    marker.write_text(sha256_of(archive) + "\n", encoding="utf-8")
+    return len(names)
+
+
 # --- downloading -------------------------------------------------------------
 
 
@@ -205,14 +249,42 @@ def fetch(name: str, data_root: Path, assume_yes: bool = False) -> CheckResult |
     return result
 
 
+def fetch_gdrive(name: str, data_root: Path, assume_yes: bool = False) -> None:
+    src = GDRIVE_SOURCES[name]
+    print(f"[{name}] Google Drive {src.file_id}: {src.size_bytes / 1e9:.2f} GB. {src.note}")
+    if src.size_bytes > ASK_ABOVE_BYTES and not assume_yes:
+        raise SystemExit(f"[{name}] over 5 GB: rerun with --yes once approved.")
+    out = data_root / "raw" / name / src.filename
+    if not out.is_file():
+        import gdown
+
+        out.parent.mkdir(parents=True, exist_ok=True)
+        gdown.download(id=src.file_id, output=str(out), quiet=False)
+    if sha256_of(out) != src.sha256:
+        raise SystemExit(f"[{name}] {src.filename} does not match its pinned SHA-256")
+
+    dest = data_root / "extracted" / name
+    n = safe_extract_zip(out, dest)
+    print(f"[{name}] unpacked {src.filename} ({n} members)")
+    for cf in src.checksum_files:
+        folder = (dest / cf).parent
+        res = verify_checksums(folder, parse_checksums((dest / cf).read_text(encoding="utf-8")))
+        print(f"[{name}] {cf}: {len(res.ok)} ok, {len(res.bad)} bad, {len(res.missing)} missing")
+        if not res.passed:
+            raise SystemExit(f"[{name}] checksum failure: {(res.bad + res.missing)[:5]}")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Download datasets at pinned revisions.")
-    ap.add_argument("sources", nargs="+", choices=sorted(SOURCES))
+    ap.add_argument("sources", nargs="+", choices=sorted(SOURCES | GDRIVE_SOURCES))
     ap.add_argument("--data-root", default="data", type=Path)
     ap.add_argument("--yes", action="store_true", help="approve downloads over 5 GB")
     args = ap.parse_args(argv)
     for name in args.sources:
-        fetch(name, args.data_root, assume_yes=args.yes)
+        if name in GDRIVE_SOURCES:
+            fetch_gdrive(name, args.data_root, assume_yes=args.yes)
+        else:
+            fetch(name, args.data_root, assume_yes=args.yes)
 
 
 if __name__ == "__main__":

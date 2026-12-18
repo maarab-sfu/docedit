@@ -5,9 +5,11 @@ import tarfile
 import pytest
 
 from docedit.data.download import (
+    GDRIVE_SOURCES,
     SOURCES,
     parse_checksums,
     safe_extract,
+    safe_extract_zip,
     verify_checksums,
 )
 
@@ -87,3 +89,25 @@ def test_safe_extract_keeps_absolute_paths_inside(tmp_path):
     _tar(arc, [("/abs/escape.txt", b"x")])
     safe_extract(arc, tmp_path / "out")  # the data filter strips the leading slash
     assert (tmp_path / "out" / "abs" / "escape.txt").read_bytes() == b"x"
+
+
+def test_gdrive_sources_are_pinned():
+    for src in GDRIVE_SOURCES.values():
+        assert len(src.sha256) == 64
+
+
+def test_safe_extract_zip(tmp_path):
+    import zipfile
+
+    good = tmp_path / "good.zip"
+    with zipfile.ZipFile(good, "w") as zf:
+        zf.writestr("pkg/a.txt", "a")
+    assert safe_extract_zip(good, tmp_path / "out") == 1
+    assert (tmp_path / "out" / "pkg" / "a.txt").read_text() == "a"
+
+    evil = tmp_path / "evil.zip"
+    with zipfile.ZipFile(evil, "w") as zf:
+        zf.writestr("../escape.txt", "x")
+    with pytest.raises(ValueError, match="unsafe path"):
+        safe_extract_zip(evil, tmp_path / "out2")
+    assert not (tmp_path / "escape.txt").exists()
