@@ -170,3 +170,17 @@ After this step: train has 2,167 Gemini and 3,211 FLUX.2-klein forgeries. Val ha
 Data fact: **698 of 1,587 genuine DocTwin-Bench images (44%) are pure greyscale, against 0 forgeries.** In the v2 test it is 38 of 602 (6%). The greyscale reporting rule matters most on DocTwin-Bench.
 
 **D49. Photo print list.** `results/photo_print_list.csv` lists 50 test pages: 25 from v2 (GPT-Image-2) and 25 from DocTwin-Bench (Qwen-Image-Edit). For each page, print the untouched genuine twin and one splice forgery: 50 genuine and 50 edited prints. Pages are drawn by a fixed hash order on `page_id`. Page-regen forgeries are left out because their twin is resampled, not untouched. *Why paired:* genuine and edited prints of the same page differ only in the edit, so print and photo conditions cannot become a clue (rule 8). *Why only held-out generators:* the photos are part of the final test. Prints are for private photographs only and are not published.
+
+## 2026-12-18: Damage set
+
+**D50. Damage is applied in memory when an image is loaded, never saved.** Code: `docedit.damage.ops.apply_damage(img, boxes, name, page_id)`. Random settings come from `sha256(page_id | damage name)`. *Why:* the locked test files stay exactly as they are, nothing extra is stored, and seeding by page (not by image) gives a genuine page and its edited copies identical settings (rule 8). All source images are PNG, so a clean page carries no earlier compression that genuine and edited pages might differ in.
+
+**D51. The evaluation damage set is fixed now, before any model is scored:** `none`, `jpeg90`, `jpeg75`, `jpeg50`, `webp80`, `webp50`, `resize0.75`, `resize0.5`, `resize0.5+jpeg75` and `screenshot`. Each one is also scored on its greyscale copy, which makes 20 conditions. *Why these:* JPEG and WebP at mild, common and harsh quality. Shrinking by a fixed factor affects small and large pages alike. `resize0.5+jpeg75` stands in for sending a page through a messaging app. Fixing the list before scoring stops us from picking conditions that flatter the model. Pillow 13.0.0 with libjpeg 8.0 and libwebp 1.6.0. Scores must record the codec versions, because other builds encode slightly differently.
+
+**D52. A screenshot is the whole page redrawn at screen scale inside viewer chrome.** The page is 600 to 1,400 px wide on screen (bilinear filtering), with a top bar of 48 to 140 px, a bottom bar of 0 to 120 px, side margins of 0 to 48 px, and a dark or light viewer theme. It is saved losslessly. The page is never cropped, so the edited field is always in the picture. Boxes are mapped through the same scale and offset, rounded outwards. *Why:* a cropped screenshot could cut out the edit and silently change the label.
+
+**D53. The greyscale copy comes last and shares its colour version's settings.** `screenshot+grey` is exactly `screenshot` followed by an exact greyscale conversion. *Why:* the two scores then differ only in colour, which is what the colour-shortcut check needs. Grey goes last because JPEG of a grey image is not exactly grey.
+
+Cost noted by eye on 4 validation pages: WebP takes about 0.5 s on a full-size DocTwin page (2480 × 3508). Other steps take 30 to 60 ms. Evaluation will load images in parallel workers.
+
+Visual check (`python -m docedit.damage.preview --manifest data/manifests/splits.parquet`, val only): boxes stay on the edited field under every condition. Photo simulation is not in the week 1 set. It is the second thing to drop if time is short, and real phone photos come in week 3.

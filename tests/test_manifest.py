@@ -187,3 +187,11 @@ def test_describe_many_keeps_order(tmp_path):
         rels.append(f"toy/{i}.png")
     infos = describe_many(tmp_path, rels, workers=2)
     assert [d["width"] for d in infos] == [10 + i for i in range(70)]
+
+
+def test_parse_boxes_accepts_json_text_and_tuples():
+    from docedit.data.manifest import parse_boxes
+
+    assert parse_boxes("[[1,2,3,4],[5,6,7,8]]") == ((1, 2, 3, 4), (5, 6, 7, 8))
+    assert parse_boxes(((1, 2, 3, 4),)) == ((1, 2, 3, 4),)
+    assert parse_boxes(None) == parse_boxes("") == parse_boxes("[]") == ()

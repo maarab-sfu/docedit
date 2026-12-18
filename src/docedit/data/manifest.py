@@ -179,6 +179,15 @@ def _record_to_row(rec: dict) -> ManifestRow:
     return ManifestRow(**rec)
 
 
+def parse_boxes(value: str | tuple | list | None) -> tuple[Box, ...]:
+    """Boxes of one row, whether the frame holds JSON text or a tuple."""
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        value = json.loads(value or "[]")
+    return tuple(tuple(int(c) for c in b) for b in value)
+
+
 def _is_missing(v: object) -> bool:
     return v is None or (isinstance(v, float) and np.isnan(v))
 
