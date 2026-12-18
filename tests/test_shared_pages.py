@@ -254,3 +254,21 @@ def test_command_line(world, tmp_path):
     pairs = pd.read_csv(tmp_path / "report" / "shared_pages_pairs.csv")
     assert {"query_id", "ref_id", "phash_dist", "dhash_dist", "matched"} <= set(pairs.columns)
     assert np.isfinite(pairs["phash_dist"]).all()
+
+
+def test_parallel_hashing_matches_serial(world):
+    root, df = world
+    blank = df.assign(phash=None, dhash=None)
+    blank = pd.concat([blank] * 4, ignore_index=True)  # 68 rows: above the parallel threshold
+    serial = add_hashes(blank, root, workers=1)
+    parallel = add_hashes(blank, root, workers=2)
+    assert list(serial["phash"]) == list(parallel["phash"])
+    assert list(serial["phash"][:17]) == list(df["phash"])
+
+
+def test_hash_subcommand_writes_back(world, tmp_path):
+    root, df = world
+    path = tmp_path / "m.parquet"
+    write_manifest(df.assign(phash=None, dhash=None), path)
+    main(["hash", str(path), "--data-root", str(root), "--workers", "1"])
+    assert list(read_manifest(path)["phash"]) == list(df["phash"])

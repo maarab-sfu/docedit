@@ -75,15 +75,29 @@ def page_hashes(img: Image.Image, rule: MatchRule = MatchRule()) -> tuple[str, s
     )
 
 
+def _hash_file(data_root: str, rule: MatchRule, rel_path: str) -> tuple[str, str]:
+    with Image.open(Path(data_root) / rel_path) as img:
+        return page_hashes(img.convert("RGB"), rule)
+
+
 def add_hashes(
-    df: pd.DataFrame, data_root: str | Path, rule: MatchRule = MatchRule()
+    df: pd.DataFrame, data_root: str | Path, rule: MatchRule = MatchRule(), workers: int = 1
 ) -> pd.DataFrame:
     """Fill in missing ``phash`` and ``dhash`` values by reading each image."""
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+
     out = df.copy()
-    todo = out["phash"].isna() | out["dhash"].isna()
-    for i in out.index[todo]:
-        with Image.open(Path(data_root) / out.at[i, "path"]) as img:
-            out.at[i, "phash"], out.at[i, "dhash"] = page_hashes(img.convert("RGB"), rule)
+    todo = out.index[(out["phash"].isna() | out["dhash"].isna()).to_numpy()]
+    paths = list(out.loc[todo, "path"])
+    fn = partial(_hash_file, str(data_root), rule)
+    if workers > 1 and len(paths) >= 64:
+        with ProcessPoolExecutor(workers) as pool:
+            hashes = list(pool.map(fn, paths, chunksize=16))
+    else:
+        hashes = [fn(p) for p in paths]
+    for i, (ph, dh) in zip(todo, hashes, strict=True):
+        out.at[i, "phash"], out.at[i, "dhash"] = ph, dh
     return out
 
 
@@ -263,7 +277,28 @@ def write_report(summary: dict, pairs: pd.DataFrame, out_dir: str | Path) -> Non
     pairs.to_csv(out / "shared_pages_pairs.csv", index=False, lineterminator="\n")
 
 
+def hash_manifests(paths: list[Path], data_root: Path, workers: int) -> None:
+    """Compute missing hashes and write them back into each manifest."""
+    for path in paths:
+        df = read_manifest(path)
+        n = int((df["phash"].isna() | df["dhash"].isna()).sum())
+        write_manifest(add_hashes(df, data_root, workers=workers), path)
+        print(f"{path}: hashed {n} images")
+
+
 def main(argv: list[str] | None = None) -> None:
+    import sys
+
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["hash"]:
+        hp = argparse.ArgumentParser(description="Add hashes to manifests in place.")
+        hp.add_argument("manifests", nargs="+", type=Path)
+        hp.add_argument("--data-root", default="data", type=Path)
+        hp.add_argument("--workers", type=int, default=8)
+        h = hp.parse_args(argv[1:])
+        hash_manifests(h.manifests, h.data_root, h.workers)
+        return
+
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--manifest", required=True, help="input manifest (.parquet)")
     ap.add_argument("--data-root", required=True, help="folder that manifest paths start from")
