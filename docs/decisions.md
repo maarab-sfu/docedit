@@ -109,3 +109,15 @@ The sources were checked on 2026-12-17 against their dataset cards, repos and th
 **D41. The v2 converter keeps only the final test rows.** Each of the 602 cross-generation test forgeries becomes an edited row plus its genuine twin, all with split `test`. The 2,464 other v2 rows never enter a manifest. *Why:* v2 is used only for the final test (D30), so other v2 rows have no role.
 
 First real numbers (not results, just data facts): 602 forgeries and 602 twins on 600 pages. Corpora: WildReceipt 260, CORD 197, XFUND 84, SROIE 61. 38 genuine twins are pure greyscale and no forgery is, which confirms the colour shortcut. 153 test forgeries use CORD *training-split* pages and 66 use XFUND *training-split* pages, which DocTwin-Train also draws on, so the shared-page check is expected to drop some DocTwin-Train pages.
+
+## 2026-12-18: DocTwin converter
+
+**D42. The manifest gains `damage`, default `none`.** DocTwin's F1 twins and resampled genuine pages get `resample1024`. Step F's damage variants will use the same column. *Why:* the false-positive baseline (D35) is on untouched pages, so untouched and resampled genuine pages must be told apart. Rule 8 is also checked by comparing `damage` across labels.
+
+**D43. DocTwin rows come from the tables DocTwin itself uses.** Bench rows come from `eval/test.json`, filtered to `core_entries.txt` (7,624 rows). Train and val rows come from `train/v2/{train,val}.json`. Twins come from the bench table's own `twin_id`. Train entries for F1 use the resampled original. *Why:* our rows then match what DocTwin scored, which the rule 4 reproduction needs.
+
+Data facts, without DocILE (no pixels are shipped):
+- Left out: 1,639 bench rows, 9,775 train entries and 1,117 val entries.
+- Kept: 13,623 rows. Test (bench, locked): 1,045 pages, 4,398 forgeries, 1,587 genuine images. Train: 1,999 pages, 3,994 forgeries. Val: 238 pages.
+- DocTwin-Train shrinks from 8,139 to 1,999 pages. AIForge-Doc v1 becomes our main training source.
+- **The colour shortcut is in DocTwin too.** 16.9% of genuine images are pure greyscale, against 0% of forgeries. The brief flags this only for AIForge-Doc. Greyscale reporting applies to every dataset. DocTwin-Det's published scores may partly rely on colour.

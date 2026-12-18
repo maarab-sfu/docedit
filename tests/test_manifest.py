@@ -11,6 +11,7 @@ from docedit.data.manifest import (
     ManifestRow,
     Split,
     describe_image,
+    describe_many,
     image_is_greyscale,
     manifest_digest,
     read_manifest,
@@ -170,3 +171,19 @@ def test_twin_must_be_genuine_on_same_page():
         to_frame([row(page_id="p9"), edited(twin_id="img1")])
     with pytest.raises(ManifestError, match="genuine"):
         to_frame([row(), edited(twin_id="img3"), edited(image_id="img3", path="toy/img3.png")])
+
+
+def test_damage_defaults_to_none_and_must_not_be_blank():
+    assert row().damage == "none"
+    with pytest.raises(ValidationError):
+        row(damage=" ")
+
+
+def test_describe_many_keeps_order(tmp_path):
+    (tmp_path / "toy").mkdir()
+    rels = []
+    for i in range(70):  # above the parallel threshold
+        Image.new("L", (10 + i, 5)).save(tmp_path / "toy" / f"{i}.png")
+        rels.append(f"toy/{i}.png")
+    infos = describe_many(tmp_path, rels, workers=2)
+    assert [d["width"] for d in infos] == [10 + i for i in range(70)]

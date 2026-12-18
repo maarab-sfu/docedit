@@ -72,6 +72,7 @@ class ManifestRow(BaseModel):
     boxes: tuple[Box, ...] = ()
     mask_path: str | None = None
     split: Split = Split.UNASSIGNED
+    damage: str = "none"  # e.g. "resample1024", "jpeg75"; rule 8 compares these across labels
     sha256: str
     phash: str | None = None
     dhash: str | None = None
@@ -80,7 +81,7 @@ class ManifestRow(BaseModel):
     is_greyscale: bool
     licence: str
 
-    @field_validator("image_id", "page_id", "dataset", "dataset_version", "source_corpus")
+    @field_validator("image_id", "page_id", "dataset", "dataset_version", "source_corpus", "damage")
     @classmethod
     def _not_blank(cls, v: str) -> str:
         if not v.strip():
@@ -149,6 +150,7 @@ _SCHEMA = pa.schema(
         ("boxes", pa.string()),  # JSON list of [x0, y0, x1, y1]
         ("mask_path", pa.string()),
         ("split", pa.string()),
+        ("damage", pa.string()),
         ("sha256", pa.string()),
         ("phash", pa.string()),
         ("dhash", pa.string()),
@@ -276,6 +278,17 @@ def image_is_greyscale(img: Image.Image) -> bool:
         return True
     rgb = np.asarray(img.convert("RGB"))
     return bool((rgb[..., 0] == rgb[..., 1]).all() and (rgb[..., 1] == rgb[..., 2]).all())
+
+
+def describe_many(data_root: str | Path, rel_paths: list[str], workers: int = 8) -> list[dict]:
+    """``describe_image`` for many files, in parallel processes, in input order."""
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+
+    if workers <= 1 or len(rel_paths) < 64:
+        return [describe_image(data_root, r) for r in rel_paths]
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(partial(describe_image, str(data_root)), rel_paths, chunksize=32))
 
 
 def describe_image(data_root: str | Path, rel_path: str) -> dict:
