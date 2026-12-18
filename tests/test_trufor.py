@@ -54,6 +54,15 @@ def test_chunked_attention_equals_the_original(monkeypatch, sr_ratio, chunk_byte
     torch.testing.assert_close(got, want, rtol=1e-5, atol=1e-6)
 
 
-def test_native_resolution_only():
-    with pytest.raises(ValueError, match="native resolution"):
-        T.TruFor(max_side=1024)
+def test_large_pages_are_shrunk_to_the_pixel_cap():
+    from PIL import Image
+
+    small = Image.new("RGB", (100, 200))
+    assert T.shrink_to(small, 20_000) is small  # at the cap: untouched
+    big = Image.new("RGB", (1000, 2000))
+    out = T.shrink_to(big, 20_000)
+    assert out.width * out.height <= 20_000
+    assert out.width * out.height > 19_000
+    assert abs(out.height / out.width - 2) < 0.05
+    assert T.to_uint8(big, 20_000).shape == (out.height, out.width, 3)
+    assert T.to_uint8(big, None).shape == (2000, 1000, 3)

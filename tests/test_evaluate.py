@@ -182,3 +182,19 @@ def test_flagged_test_pages_come_from_doctwin_train_matches(tmp_path):
     )
     assert E.flagged_test_pages(csv) == {"aiforge-v2:page:1"}
     assert E.flagged_test_pages(tmp_path / "missing.csv") == set()
+
+
+def test_native_size_row_leaves_out_pages_with_a_shrunk_image(world):
+    out = E.evaluate(_args(world, "--split", "val", "--no-boot", "--name", "base"), DarkDetector())
+    scored = E.pd.read_parquet(world / "out" / "base_scores.parquet")
+    assert not scored["shrunk"].any()
+    assert "native_size_only" not in out["results"]["none"]["col-a"]
+
+    # Pretend the detector shrank the edited image of two pages.
+    pages = sorted(scored["page_id"].unique())[:2]
+    scored["shrunk"] = scored["page_id"].isin(pages) & (scored["label"] == "edited")
+    rep = E.report_condition(scored, 0.5, boot=False, flagged=set())["col-a"]
+    assert rep["shrunk"] == {"images": 2, "pages": 2, "pages_total": 6}
+    native = rep["native_size_only"]["cells"]["single-field-splice/gen-a"]
+    assert native["n_fake"] == 4
+    assert set(E.native_pages(scored)["page_id"]).isdisjoint(pages)

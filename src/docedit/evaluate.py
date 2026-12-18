@@ -87,13 +87,14 @@ def _init_worker(prep: Preparer) -> None:
     Image.MAX_IMAGE_PIXELS = None
 
 
-def _load_one(task: tuple[str, str, str, str]) -> np.ndarray:
+def _load_one(task: tuple[str, str, str, str]) -> tuple[np.ndarray, tuple[int, int]]:
+    """One prepared page, and its size after damage (before the detector's own resizing)."""
     path, boxes, damage, page_id = task
     with Image.open(path) as im:
         img = im.convert("RGB")
     img, _ = apply_damage(img, parse_boxes(boxes), damage, page_id)
     assert _PREP is not None
-    return _PREP(img)
+    return _PREP(img), img.size
 
 
 def score_condition(
@@ -102,7 +103,8 @@ def score_condition(
     damage: str,
     data_root: Path,
     pool: ProcessPoolExecutor | None,
-) -> np.ndarray:
+) -> tuple[np.ndarray, np.ndarray]:
+    """Scores, and each image's (width, height) after damage."""
     tasks = [
         (str(data_root / p), b, damage, pid)
         for p, b, pid in zip(rows["path"], rows["boxes"], rows["page_id"], strict=True)
@@ -112,38 +114,64 @@ def score_condition(
         arrays = map(_load_one, tasks)
     else:
         arrays = pool.map(_load_one, tasks, chunksize=4)
-    out, batch = [], []
-    for a in arrays:
+    out, batch, sizes = [], [], []
+    for a, size in arrays:
+        sizes.append(size)
         batch.append(a)
         if len(batch) == det.batch_size:
             out.append(det.score_prepared(np.stack(batch)))
             batch = []
     if batch:
         out.append(det.score_prepared(np.stack(batch)))
-    return np.concatenate(out) if out else np.zeros(0)
+    scores = np.concatenate(out) if out else np.zeros(0)
+    return scores, np.asarray(sizes, dtype=np.int64).reshape(-1, 2)
 
 
 # --- reporting ---------------------------------------------------------------
 
 
+def native_pages(d: pd.DataFrame) -> pd.DataFrame:
+    """Rows of pages on which no image was shrunk by the detector (D59)."""
+    shrunk_pages = set(d.loc[d["shrunk"], "page_id"])
+    return d[~d["page_id"].isin(shrunk_pages)]
+
+
 def report_condition(scored: pd.DataFrame, threshold: float, boot: bool, flagged: set[str]):
     out = {}
     for ds, d in scored.groupby("dataset", sort=True):
-        rep = M.detection_report(d, boot=boot)
-        if ds in HELD_OUT_CELLS:
-            rep["held_out_macro"] = M.macro_auc(d, HELD_OUT_CELLS[ds], boot=boot)
-        clean = d[(d["label"] == Label.GENUINE.value) & (d["source_damage"] == "none")]
-        rep["genuine_flagged_untouched"] = M.flag_rate(clean, threshold, boot=boot)
-        rep["genuine_flagged_all"] = M.flag_rate(d, threshold, boot=boot)
-        if flagged:
-            seen = d["page_id"].isin(flagged)
-            rep["doctwin_train_copy"] = {
-                "pages_with_copy": int(d.loc[seen, "page_id"].nunique()),
-                "with_copy": M.evaluate_cell(d, d[seen & (d["label"] == "edited")], boot=boot),
-                "without_copy": M.evaluate_cell(d, d[~seen & (d["label"] == "edited")], boot=boot),
+        rep = _report_dataset(str(ds), d, threshold, boot, flagged)
+        if d["shrunk"].any():
+            nat = native_pages(d)
+            rep["shrunk"] = {
+                "images": int(d["shrunk"].sum()),
+                "pages": int(d.loc[d["shrunk"], "page_id"].nunique()),
+                "pages_total": int(d["page_id"].nunique()),
             }
+            rep["native_size_only"] = (
+                _report_dataset(str(ds), nat, threshold, boot, flagged) if not nat.empty else None
+            )
         out[str(ds)] = rep
     return out
+
+
+def _report_dataset(
+    ds: str, d: pd.DataFrame, threshold: float, boot: bool, flagged: set[str]
+) -> dict:
+    rep = M.detection_report(d, boot=boot)
+    if ds in HELD_OUT_CELLS:
+        rep["held_out_macro"] = M.macro_auc(d, HELD_OUT_CELLS[ds], boot=boot)
+    clean = d[(d["label"] == Label.GENUINE.value) & (d["source_damage"] == "none")]
+    rep["genuine_flagged_untouched"] = M.flag_rate(clean, threshold, boot=boot)
+    rep["genuine_flagged_all"] = M.flag_rate(d, threshold, boot=boot)
+    if flagged:
+        seen = d["page_id"].isin(flagged)
+        edited = d["label"] == Label.EDITED.value
+        rep["doctwin_train_copy"] = {
+            "pages_with_copy": int(d.loc[seen, "page_id"].nunique()),
+            "with_copy": M.evaluate_cell(d, d[seen & edited], boot=boot),
+            "without_copy": M.evaluate_cell(d, d[~seen & edited], boot=boot),
+        }
+    return rep
 
 
 def _git() -> dict:
@@ -199,6 +227,10 @@ def build_detector(args: argparse.Namespace) -> Detector:
         from docedit.models.doctwin_det import DocTwinDet
 
         return DocTwinDet(args.ckpt, device=args.device, batch_size=args.batch_size)
+    if args.model == "trufor":
+        from docedit.models.trufor import DEFAULT_CKPT, TruFor
+
+        return TruFor(args.ckpt or DEFAULT_CKPT, device=args.device)
     raise SystemExit(f"unknown model {args.model!r}")
 
 
@@ -253,9 +285,11 @@ def evaluate(args: argparse.Namespace, det: Detector | None = None) -> dict:
     try:
         for cond in conditions:
             t0 = time.perf_counter()
-            s = score_condition(det, rows, cond, args.data_root, pool)
+            s, sizes = score_condition(det, rows, cond, args.data_root, pool)
             timing[cond] = round(time.perf_counter() - t0, 1)
-            scored = base.assign(score=s, damage=cond)
+            scored = base.assign(score=s, damage=cond, width=sizes[:, 0], height=sizes[:, 1])
+            max_px = getattr(det, "max_pixels", None)
+            scored["shrunk"] = (scored["width"] * scored["height"] > max_px) if max_px else False
             all_scores.append(scored)
             results[cond] = report_condition(scored, args.threshold, not args.no_boot, flagged)
             print(f"[{det.name}] {cond}: {len(s)} images in {timing[cond]} s", flush=True)
@@ -307,7 +341,7 @@ def evaluate(args: argparse.Namespace, det: Detector | None = None) -> dict:
 
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", required=True, choices=["doctwin-det"])
+    ap.add_argument("--model", required=True, choices=["doctwin-det", "trufor"])
     ap.add_argument("--ckpt", type=Path)
     ap.add_argument("--manifest", type=Path, default=Path("data/manifests/splits.parquet"))
     ap.add_argument("--data-root", type=Path, default=Path("data"))

@@ -212,3 +212,12 @@ Two changes so that large pages fit in 16 GB. Each changes only float rounding:
 - Check: on 8 validation pages, scores with these changes differ from TruFor's original settings by at most 9e-8.
 
 **Open: the largest pages still do not fit.** The limit is about 7 MP. Pages at or under 7 MP: v2 test 83%, DocTwin-Bench 48%, v1 val 55%, DocTwin val 40%. The largest page is 35 MP. How to handle bigger pages is not decided yet.
+
+**D59. TruFor: pages over 7 MP are shrunk to 7 MP, and every report adds a native-size row.** Decided with the user on 2026-12-18, closing the open point in D58. A page over 7,000,000 pixels is resized to that area, keeping its shape (bicubic, as in DocTwin's runner fallback). The limit applies to the page *after* damage, so a screenshot (at most 1,400 px wide) is never shrunk. `evaluate.py` records every image's size after damage and a `shrunk` flag. When any image of a dataset was shrunk, the report adds:
+- `shrunk`: images and pages affected;
+- `native_size_only`: the full report again, on pages where *no* image was shrunk. Whole pages are left out, so a forgery and its twin are always treated the same (rule 8).
+*Why:* TruFor's authors warn that Noiseprint++ is sensitive to resizing. Scores on shrunk pages are therefore a weaker test of TruFor, and are shown separately rather than mixed in silently. The alternatives were to score only pages that fit (more than half of DocTwin's pages left out) or to drop TruFor.
+
+GPU memory is capped at 92% while TruFor runs. Without the cap, Windows spills GPU memory into system RAM and a run crawls instead of failing.
+
+**Cost to plan for.** On a 20-page smoke run (val, dev only, not a result), TruFor took about 2.8 s per undamaged image, because of the large DocTwin pages. All 20 damage conditions would take about 20 hours on validation, and about 5 hours per condition on the test set. TruFor's test conditions must therefore be chosen before week 3, together with D2.

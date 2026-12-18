@@ -8,6 +8,8 @@ imports TruFor's own network from ``test_docker/src``.
 It reproduces ``test_docker/src/trufor_test.py``:
 
 * the full-resolution page, RGB, as float divided by 256 (not 255), batch 1;
+  pages over 7 MP are shrunk to 7 MP first (D59), and reports also give
+  scores on native-size pages only;
 * TruFor's yacs config ``trufor.yaml``, including cuDNN switched off on GPU;
 * image score ``sigmoid(det)``.
 
@@ -32,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -43,9 +46,24 @@ DEFAULT_CKPT = Path("data/raw/trufor/weights/trufor.pth.tar")
 TRUFOR_COMMIT = "ae54475df6f41a491d7615100feb19263dec13f7"
 
 
-def to_uint8(img: Image.Image) -> np.ndarray:
-    """The page as an HWC uint8 array. Kept small for passing between processes."""
-    return np.asarray(img.convert("RGB"), dtype=np.uint8)
+MAX_PIXELS = 7_000_000  # the largest page that fits in 16 GB (D58, D59)
+
+
+def shrink_to(img: Image.Image, max_pixels: int | None) -> Image.Image:
+    """Shrink a page over ``max_pixels`` to that area, keeping its shape (bicubic).
+
+    The same rule as DocTwin's ``run_trufor.py`` fallback, but by area, not side.
+    """
+    w, h = img.size
+    if not max_pixels or w * h <= max_pixels:
+        return img
+    s = (max_pixels / (w * h)) ** 0.5
+    return img.resize((max(1, int(w * s)), max(1, int(h * s))), Image.BICUBIC)
+
+
+def to_uint8(img: Image.Image, max_pixels: int | None = MAX_PIXELS) -> np.ndarray:
+    """The page as an HWC uint8 array, shrunk if it is too large."""
+    return np.asarray(shrink_to(img.convert("RGB"), max_pixels), dtype=np.uint8)
 
 
 ATTN_CHUNK_BYTES = 1 << 30  # largest attention block held at once
@@ -102,14 +120,13 @@ class TruFor:
         ckpt: str | Path = DEFAULT_CKPT,
         src: str | Path = DEFAULT_SRC,
         device: str | None = None,
-        max_side: int | None = None,
+        max_pixels: int | None = MAX_PIXELS,
         chunked_attention: bool = True,
         use_cudnn: bool = True,
     ):
         self.ckpt, self.src = Path(ckpt), Path(src)
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        if max_side is not None:
-            raise ValueError("TruFor runs at native resolution (Noiseprint++ is scale-sensitive)")
+        self.max_pixels = max_pixels
         if not (self.src / "trufor.yaml").exists():
             raise FileNotFoundError(f"TruFor code not found at {self.src}")
 
@@ -129,6 +146,9 @@ class TruFor:
         if cfg.MODEL.NAME != "detconfcmx":
             raise ValueError(f"unsupported TruFor model {cfg.MODEL.NAME}")
         if self.device != "cpu":
+            # On Windows the driver can spill GPU memory into system RAM, which
+            # makes a run crawl instead of failing. Cap memory so it fails.
+            torch.cuda.set_per_process_memory_fraction(0.92)
             # TruFor's config turns cuDNN off. Without cuDNN, a full-size page
             # needs a 20 GiB convolution workspace, so we turn it on, with
             # deterministic algorithms and no autotuning (D58).
@@ -157,7 +177,9 @@ class TruFor:
             "code_commit": TRUFOR_COMMIT,
             "ckpt": self.ckpt.as_posix(),
             "ckpt_sha256": h.hexdigest(),
-            "preprocessing": "native resolution, RGB / 256, batch 1",
+            "preprocessing": f"native resolution up to {self.max_pixels} pixels, else shrunk "
+            "to that area (bicubic); RGB / 256, batch 1",
+            "max_pixels": self.max_pixels,
             "score": "sigmoid(det)",
             "device": self.device,
             "cudnn_enabled": self.cudnn_enabled,
@@ -165,7 +187,7 @@ class TruFor:
         }
 
     def preparer(self):
-        return to_uint8
+        return partial(to_uint8, max_pixels=self.max_pixels)
 
     @torch.no_grad()
     def score_prepared(self, batch: np.ndarray) -> np.ndarray:
