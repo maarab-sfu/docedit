@@ -121,3 +121,17 @@ Data facts, without DocILE (no pixels are shipped):
 - Kept: 13,623 rows. Test (bench, locked): 1,045 pages, 4,398 forgeries, 1,587 genuine images. Train: 1,999 pages, 3,994 forgeries. Val: 238 pages.
 - DocTwin-Train shrinks from 8,139 to 1,999 pages. AIForge-Doc v1 becomes our main training source.
 - **The colour shortcut is in DocTwin too.** 16.9% of genuine images are pure greyscale, against 0% of forgeries. The brief flags this only for AIForge-Doc. Greyscale reporting applies to every dataset. DocTwin-Det's published scores may partly rely on colour.
+
+## 2026-12-18: Shared-page thresholds rechecked on real pages
+
+**D44. Replaces the thresholds in D25. Match if the SHA-256 is identical, or dHash ≤ 0.19 and pHash ≤ 0.30.** This was checked on DocTwin train and val against DocTwin-Bench and the v2 test set: 7,638 images against 7,189, before v1 arrived.
+- Nearest-neighbour distances are bimodal. Copies sit at pHash 0.00–0.18, and most are under 0.04. Different pages sit at 0.40 and above.
+- A visual check of the sparse middle band found **true copies that the synthetic thresholds missed**: a WildReceipt photo at pHash 0.21 and dHash 0.08, a CORD receipt photo at dHash 0.12–0.13, and a stock-photo receipt at dHash 0.127.
+- On real pages, dHash separates better than pHash. No image has its nearest test image between dHash 0.18 and 0.20, and every image above that gap has pHash ≥ 0.28.
+- XFUND forms re-filled on the same template sit inside the copy zone (dHash 0.12–0.16). No hash can tell them apart from copies, so they are dropped. That is the cautious side, given that a missed copy leaks the test.
+- Cost: 289 pages dropped instead of 286. The three extra pages are one true WildReceipt copy and two re-filled XFUND forms.
+- Synthetic tests still pass. The report now includes a dHash histogram too.
+
+Preview facts, before v1:
+- 272 of the 600 v2 test pages (45%) also appear in DocTwin's train or val data. The DocTwin-Det overlap trap (D39) is large.
+- DocTwin's own split leaks too: at least one DocTwin-Bench page also appears in DocTwin-Train.

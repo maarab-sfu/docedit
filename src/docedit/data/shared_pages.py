@@ -48,8 +48,8 @@ _HASH_SIDE = int(HASH_BITS**0.5)
 class MatchRule:
     """When two images count as the same page. Distances are fractions of bits."""
 
-    max_phash: float = 0.20
-    max_dhash: float = 0.12
+    max_phash: float = 0.30  # D44: set on real pages; was 0.20 from synthetic ones
+    max_dhash: float = 0.19  # D44: in the empty gap at 0.18-0.20 on real pages
     trim_tolerance: int = 40  # grey levels from the background that count as ink
     near_miss_margin: float = 0.05  # also report pairs this close above a threshold
 
@@ -237,6 +237,7 @@ def summarize(
     hit_test = before[before["image_id"].isin(matched["ref_id"])]
     bins = np.round(np.arange(0, 0.52, 0.02), 2)
     hist, _ = np.histogram(nearest["nearest_phash"].dropna(), bins=bins)
+    dhist, _ = np.histogram(nearest["nearest_dhash"].dropna(), bins=bins)
 
     return {
         "rule": asdict(rule),
@@ -267,6 +268,7 @@ def summarize(
             "note": "Distance from each compared image to its closest test image. "
             "A clear gap between low and high values supports the threshold.",
         },
+        "nearest_dhash_histogram": {"bin_edges": bins.tolist(), "counts": dhist.tolist()},
     }
 
 

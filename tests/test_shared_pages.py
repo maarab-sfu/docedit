@@ -231,6 +231,7 @@ def test_summary_counts(world, cleaned):
     assert s["compared"]["test_images"] == 5
     assert s["pairs"]["matched_exact"] >= 1
     assert sum(s["nearest_phash_histogram"]["counts"]) == s["compared"]["query_images"]
+    assert sum(s["nearest_dhash_histogram"]["counts"]) == s["compared"]["query_images"]
     assert s["manifest_digest_before"] != s["manifest_digest_after"]
     json.dumps(s)  # must be plain JSON
 
