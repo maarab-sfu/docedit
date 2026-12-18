@@ -63,3 +63,31 @@ One entry per choice, newest last. Each says what was decided and why.
 **D26. Compare hashes with one matrix product.** Hash bits are stored as ±1, so `Hamming = (bits − a·b) / 2`, which float32 computes exactly. 100 million pairs take 2.5 s on CPU. *Why:* comparing every training image with every test image is about 10⁹ pairs. A plain loop would take hours.
 
 **D27. Validation pages are checked against the test set too.** Every image that is not in the test set is compared with every test image. *Why:* validation picks the model and threshold. A leak there biases the choices that rule 1 protects.
+
+## 2026-12-18: After checking the sources
+
+The sources were checked on 2026-12-17 against their dataset cards, repos and the DocTwin paper (arXiv 2612.17277, HTML v1). Differences from the brief were reported and the choices below were approved.
+
+**D28. Download only what is needed.** DocTwin is 55 GB. We take `bench/` (9.0 GB), `train/` (13.6 GB) and `models/doctwin-det/` (0.06 GB). We skip the Qwen3-VL model (18 GB), `viewer/` (a second copy of bench in another format) and `aiforge/recovered.tar`. Every source is pinned to a full commit hash in `src/docedit/data/download.py`. *Why:* to save 30 GB, and so the data cannot change under us.
+
+**D29. Pinned versions.** AIForge-Doc v1 is pinned at v1.0.2 (`2f75862`), the current release. It keeps the images, masks and splits of v1.0.1 and corrects the box documentation. AIForge-Doc v2 is pinned at v2.0.2 (`cc5ba8d`). DocTwin is pinned at `21a7d57`. v2's genuine pages exist only in the "full package" zip on Google Drive. When the zip's `dataset_info.json` is older than 2.0.2, its `metadata.jsonl` is not used and the Hugging Face copy is used instead, as the card says.
+
+**D30. Replaces D5. The v2 final test is the 602 rows marked `testing` in `cross_generation_split.csv`.** These v2 forgeries use pages from v1's test split. The card's protocol is to train on v1 training data and test on these rows. v1's test pages therefore leave our training and validation data. The shared-page check enforces this. *Why:* it is the dataset authors' protocol, so our numbers can be compared with others.
+
+**D31. Confirms D3, with a caveat. Ideogram v2 is the validation generator.** v1 has 403 Ideogram forgeries and 3,567 Gemini forgeries. Validation intervals will be about ±0.04 AUC. Holding out Gemini instead would leave only 403 v1 forgeries for training. In v1's metadata, Ideogram is labelled `qwen-inpaint`. The card calls this label "historical". The converter maps it to `ideogram-v2`, and a test checks that it is never read as Qwen-Image-Edit.
+
+**D32. Replaces the reproduction target in D9.** The paper gives no per-corpus scores for the held-out generator. Table 5 gives DocTwin-Det's detection AUC per corpus, with generators and edit types pooled: CORD .816, SROIE .893, WildReceipt .878, XFUND .867, Ghega .877 (DocILE .850 is out of reach). The week 1 check is to match these five within about 2 points. They will be checked against the PDF first. The same table has TruFor per corpus, which checks our TruFor wrapper. Our own held-out number without DocILE is reported separately and marked "not comparable to 0.665".
+
+**D33. Detection AUC follows DocTwin's scoring code.** The paper says only that each forgery is "ranked against its own twin", per scope × generator cell, with the six cells averaged. We copy the exact formula from DocTwin's scoring script (Apache-2.0) and record it here before `evaluate.py` is used.
+
+**D34. TruFor runs on CPU through its own Docker image.** It pins Python 3.7, PyTorch 1.11 and CUDA 11.3, which do not support the RTX 5060 Ti. If it does not run within half a day, we drop it and cite its Table 5 numbers instead.
+
+**D35. The clean false-positive starting point is 6.8%, not 6.1%.** Table 3 gives FAR .061 at threshold 0.5 without saying which genuine pages it covers. Table 4 gives 6.8% on untouched genuine pages and 4.5% on resized ones. We use 6.8%, the stricter number for "clean". CLAUDE.md is updated to match.
+
+**D36. Ghega is DocTwin's sixth source corpus.** It was missing from the brief. It is not in AIForge-Doc, so it cannot cause overlap. It gets its own row in every report, and its licence is checked before any Ghega page is shown in public.
+
+**D37. DocTwin-Det weights are for evaluation only.** No licence is stated for the weights. They are never redistributed, never served and never put in the Docker image.
+
+**D38. All of DocTwin-Bench is locked, including its FLUX.2-klein part.** Only the rule 4 check runs on it before week 3. DocTwin's own AIForge-Doc score (0.769) was measured on v1.0.0's test split (812 forgeries; v1.0.2 has 781), so we do not try to reproduce it.
+
+**D39. The DocTwin-Det overlap trap still applies.** The weights were not trained on AIForge-Doc. But they were trained on the training splits of CORD, XFUND, WildReceipt and DocILE, and v2 draws pages from the same corpora. The shared-page hashes flag v2 pages that match DocTwin-Train, and those pages are reported separately when DocTwin-Det is scored.

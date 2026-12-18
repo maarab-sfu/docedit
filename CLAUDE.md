@@ -87,7 +87,7 @@ Confirm or change these at the end of week 1, before training.
 | Measure | Starting point | Target |
 |---|---|---|
 | AUC on spliced fields, unseen generator | 0.665 (DocTwin-Det, published) | 0.75 or higher |
-| Genuine pages flagged, clean | 6.1% (DocTwin-Det, published) | 5% or lower |
+| Genuine pages flagged, clean | 6.8% (DocTwin-Det, published, untouched genuine pages; see D35) | 5% or lower |
 | Genuine pages flagged after damage | Measure in week 1 | 5% or lower |
 | Time per page on a CPU | Measure in week 1 | Under 300 ms |
 
