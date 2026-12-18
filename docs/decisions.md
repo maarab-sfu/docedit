@@ -51,3 +51,15 @@ One entry per choice, newest last. Each says what was decided and why.
 **D21. The test lock hashes the content, not the file.** `manifest_digest` is the SHA-256 of a sorted, canonical CSV of the table. *Why:* Parquet file bytes depend on the writer version. A lock tied to the file would break on a library upgrade, while one tied to the content breaks only if a row changes.
 
 **D22. Removed pages stay in the manifest with split `dropped`.** *Why:* the shared-page report can then count what was removed, and from where, straight from the manifest.
+
+## 2026-12-17: Shared-page check
+
+**D23. Perceptual hashes are 1024 bits, not the usual 64.** On synthetic receipts, 64-bit pHash put two unrelated pages at distance 0, and the typical gap between unrelated pages was 12 of 64 bits. Shrunk to 8×8, every receipt is a white strip with grey lines. At 1024 bits (32×32), the closest unrelated pair is 0.21 apart and the farthest true copy is 0.17. *Why:* a hash that cannot tell receipts apart would drop training pages at random.
+
+**D24. Trim blank margins before hashing.** Without trimming, a 1% border crop moved pHash by up to 0.19. With trimming it moved by 0. *Why:* re-hosted copies of a page often differ only in their border. A crop that cuts into the content (3%) is still missed. That is a known limit.
+
+**D25. Match rule: identical SHA-256, or pHash ≤ 0.20 and dHash ≤ 0.12.** Distances are fractions of the 1024 bits. On synthetic pages, every true copy fell below both thresholds: JPEG 30–50, half size, 1% crop, a field edit, and a field edit combined with JPEG and resizing. Every different page, including pages with the same store template, lay above them (pHash ≥ 0.24, dHash ≥ 0.14). Both hashes must agree, because one hash alone was sometimes fooled by look-alike templates. The thresholds sit loose under that gap, because a missed copy leaks the test while a false match only costs one training page. *These thresholds come from synthetic pages.* After download, they will be checked against the real distance histogram and a visual check of the near misses, before any split is locked. Any change will be logged here.
+
+**D26. Compare hashes with one matrix product.** Hash bits are stored as ±1, so `Hamming = (bits − a·b) / 2`, which float32 computes exactly. 100 million pairs take 2.5 s on CPU. *Why:* comparing every training image with every test image is about 10⁹ pairs. A plain loop would take hours.
+
+**D27. Validation pages are checked against the test set too.** Every image that is not in the test set is compared with every test image. *Why:* validation picks the model and threshold. A leak there biases the choices that rule 1 protects.

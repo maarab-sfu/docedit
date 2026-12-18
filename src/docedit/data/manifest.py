@@ -24,8 +24,10 @@ import pyarrow.parquet as pq
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
+HASH_BITS = 1024  # perceptual hash size; 64-bit hashes cannot tell receipts apart (D23)
+
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
-_HEX16 = re.compile(r"^[0-9a-f]{16}$")
+_HEX_HASH = re.compile(rf"^[0-9a-f]{{{HASH_BITS // 4}}}$")
 
 
 class Label(StrEnum):
@@ -96,9 +98,9 @@ class ManifestRow(BaseModel):
 
     @field_validator("phash", "dhash")
     @classmethod
-    def _hash64(cls, v: str | None) -> str | None:
-        if v is not None and not _HEX16.match(v):
-            raise ValueError("must be 16 lowercase hex characters (64 bits)")
+    def _perceptual_hash(cls, v: str | None) -> str | None:
+        if v is not None and not _HEX_HASH.match(v):
+            raise ValueError(f"must be {HASH_BITS // 4} lowercase hex characters")
         return v
 
     @model_validator(mode="after")

@@ -68,6 +68,7 @@ def test_valid_rows():
         dict(boxes=((0, 0, 5, 5),)),  # genuine with a box
         dict(sha256="ABC"),
         dict(phash="xyz"),
+        dict(phash="0" * 16),  # 64-bit hashes are too small (D23)
         dict(path="C:/data/x.png"),
         dict(path="/abs/x.png"),
         dict(path="toy\\x.png"),
@@ -100,7 +101,7 @@ def test_bad_edited_rows(kw):
 
 
 def test_frame_round_trip(tmp_path):
-    rows = [edited(), row(phash="0" * 16, dhash="f" * 16)]
+    rows = [edited(), row(phash="0" * 256, dhash="f" * 256)]
     df = to_frame(rows)
     assert tuple(df.columns) == COLUMNS
     assert list(df["image_id"]) == ["img1", "img2"]  # sorted
