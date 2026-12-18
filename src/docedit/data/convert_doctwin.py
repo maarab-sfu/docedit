@@ -114,6 +114,25 @@ def bench_specs(data_root: Path, skipped: Counter) -> list[dict]:
     return specs
 
 
+def bench_boot_groups(data_root: str | Path) -> pd.DataFrame:
+    """Bootstrap unit of each bench page: its document (``boot_group``).
+
+    Several pages of one document share a ``boot_group``. DocTwin's intervals
+    resample whole documents, so ours do too. This lives beside the manifest,
+    not in it, because the test rows are locked (D48, D54).
+    """
+    eval_dir = Path(data_root) / ROOT / "bench" / "eval"
+    table = json.loads((eval_dir / "test.json").read_text(encoding="utf-8"))
+    groups: dict[str, str] = {}
+    for e in table:
+        if e["source_dataset"] == "docile" or not e.get("boot_group"):
+            continue
+        page, group = f"doctwin:{e['doctwin_id']}", f"doctwin:doc:{e['boot_group']}"
+        if groups.setdefault(page, group) != group:
+            raise ValueError(f"{page} has two boot groups")
+    return pd.DataFrame(sorted(groups.items()), columns=["page_id", "group"])
+
+
 def train_specs(data_root: Path, skipped: Counter) -> list[dict]:
     specs: dict[str, dict] = {}
     for name, split in (("train", Split.TRAIN), ("val", Split.VAL)):
@@ -182,7 +201,11 @@ def main(argv: list[str] | None = None) -> None:
     out = args.out or args.data_root / "manifests" / "doctwin.parquet"
     df, skipped = convert(args.data_root, args.workers)
     write_manifest(df, out)
+    groups = bench_boot_groups(args.data_root)
+    groups_out = out.with_name("doctwin_boot_groups.parquet")
+    groups.to_parquet(groups_out, index=False)
     print(f"Wrote {len(df)} rows to {out}. Left out (no DocILE pixels): {dict(skipped)}")
+    print(f"Wrote {len(groups)} page groups to {groups_out}.")
 
 
 if __name__ == "__main__":

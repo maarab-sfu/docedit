@@ -44,6 +44,8 @@ def _fake_doctwin(root):
         dict(id="dt_9@orig", doctwin_id="dt_9", path="real/images/dt_9.png", role="negative",
              setting="R", generator=None, source_dataset="sroie"),  # not in core
     ]  # fmt: skip
+    for e in bench:
+        e["boot_group"] = "dt_1" if e["doctwin_id"] in ("dt_1", "dt_9") else e["doctwin_id"]
     (ev / "test.json").write_text(json.dumps(bench))
     (ev / "core_entries.txt").write_text("\n".join(e["id"] for e in bench[:5]) + "\n")
     for e in bench[:4]:
@@ -94,3 +96,11 @@ def test_convert(tmp_path):
     assert train.loc["doctwin:tr_1@flux2-klein/F1", "twin_id"] == "doctwin:tr_1@resample1024"
     assert train.loc["doctwin:tr_1@flux2-klein/F3", "twin_id"] == "doctwin:tr_1@orig"
     assert (train["label"] == Label.GENUINE.value).sum() == 2
+
+
+def test_bench_boot_groups(tmp_path):
+    from docedit.data.convert_doctwin import bench_boot_groups
+
+    _fake_doctwin(tmp_path)
+    g = bench_boot_groups(tmp_path).set_index("page_id")["group"]
+    assert g.to_dict() == {"doctwin:dt_1": "doctwin:doc:dt_1", "doctwin:dt_9": "doctwin:doc:dt_1"}

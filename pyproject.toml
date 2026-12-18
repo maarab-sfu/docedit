@@ -22,9 +22,14 @@ data = [
     "huggingface_hub>=0.26",
     "gdown>=5.2",
 ]
+model = [
+    "torch>=2.7",
+    "timm>=1.0",
+]
 dev = [
     "pytest>=8.3",
     "ruff>=0.8",
+    "scikit-learn>=1.5",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -184,3 +184,21 @@ Data fact: **698 of 1,587 genuine DocTwin-Bench images (44%) are pure greyscale,
 Cost noted by eye on 4 validation pages: WebP takes about 0.5 s on a full-size DocTwin page (2480 × 3508). Other steps take 30 to 60 ms. Evaluation will load images in parallel workers.
 
 Visual check (`python -m docedit.damage.preview --manifest data/manifests/splits.parquet`, val only): boxes stay on the edited field under every condition. Photo simulation is not in the week 1 set. It is the second thing to drop if time is short, and real phone photos come in week 3.
+
+## 2026-12-18: evaluate.py and the DocTwin-Det wrapper
+
+**D54. Bootstrap groups live beside the manifest.** DocTwin-Bench pages that belong to one document share a `boot_group` (1,424 bench pages without DocILE fall into 1,398 documents). DocTwin's intervals resample whole documents, so ours do too. The groups are stored in `data/manifests/doctwin_boot_groups.parquet`, written by the DocTwin converter. Other pages are their own group. *Why not a manifest column:* adding a column would change the locked test rows (D48). Point estimates do not depend on groups, only intervals do.
+
+**D55. Metrics are checked against DocTwin's own code.** `docedit.metrics` follows `eval/metrics.py` (D33): matched twins (a shared twin counts once per forgery), rank-based AUC (equal to scikit-learn's, checked on random data with ties), the same bootstrap draws (`random.Random(0)`, sorted groups, 2,000 draws). A unit test copies DocTwin's `matched` and `bootstrap` functions (Apache-2.0, credited) and checks that our AUC and interval are *identical* on random multi-page benches. A hand-computed cell (AUC 12.5/16, win rate 2.5/4) is also tested. Additions of ours, labelled as such in reports: an interval for macro AUC (a joint bootstrap that resamples groups once per draw for all cells), and the share of genuine pages flagged, with an interval.
+
+**D56. DocTwin-Det wrapper.** The joint network is copied from DocTwin's `train/model.py` (Apache-2.0, credited in the file) with unchanged parameter names, so checkpoints load strictly. Preprocessing and score copy `run_doctwin_det.py`: squash to 512 × 512 with PIL bilinear, ImageNet normalization, score = `sigmoid(cls_logit)` (the runner passes this score explicitly, so its `max`-over-map default does not apply). Checkpoints load with `weights_only=True`, so no pickled code runs. On 6 real validation pages our scores equal those of DocTwin's own code exactly (difference 0.0), and a data-marked test keeps checking this.
+
+**D57. How evaluate.py guards the test split.**
+- `--split test` needs `--purpose rule4` or `--purpose final`, and the test lock must match (D48).
+- `rule4` allows only DocTwin-Det, only the `doctwin` dataset, only undamaged pages (rule 4).
+- `final` must score the whole test split, and runs once per model: `results/test_runs.jsonl` logs every test-split run, and a second `final` run of a model is refused (rule 3).
+- Every report records the git commit, whether the tree was dirty, the digest of the scored rows, the model's checkpoint hash, and the Pillow, libjpeg, libwebp and torch versions.
+- When DocTwin-Det is scored, test pages with a copy in DocTwin's own train or val data are reported as a separate stratum (D39). There are 275 such pages.
+- "Genuine pages flagged" is reported for untouched genuine pages (the D35 baseline) and for all genuine pages, including DocTwin's resampled ones.
+
+CI now installs CPU PyTorch, so the wrapper tests run there too.
