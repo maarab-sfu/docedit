@@ -303,3 +303,13 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **The redraw failed:** the text came out as "333-69", and the box lost its paper texture, which is a visible clue.
 - GPU memory reached 16.0 GB, the size of the card. Generation used about 17 s per field.
 *Consequence:* the 200 redrawn fields need DocTwin's OCR read-back check with retries, as DocTwin used, and model offload to fit memory. They are designed after R1.
+
+**D67. Redraw timing test, 20 validation fields (2026-12-19).** Tesseract 5.4.0 (UB-Mannheim build) and `pytesseract` in `.venv-gen`. Script: `private/redraw.py` (git-ignored). Fields: the family A plan field of each page, kept only if Tesseract reads the original at a ratio of 0.85 or more: 200 of 221 validation pages and 500 of 591 training pages qualify. R1 was stopped between seed 0 and seed 1 for this test, so no seed shared the GPU and no seed was resumed.
+- **Speed:** with model offload, 60-100 s per render (8 renders), far too slow. Without offload, 0.6-0.8 s per render, peak GPU memory 16.3 GB. The 17 s in the first test was start-up. All 1,400 planned renders take under an hour, so cost no longer limits the design.
+- **Pass rate:** 40 of 40 renders pass DocTwin's checks, 37 on the first try.
+- **By eye (contact sheet, not committed):**
+  - On clean, digital forms, "same" redraws are hard to tell from the original.
+  - On photographed receipts the box comes back lighter and flatter, with sharper text. This is a visible patch, likely the same kind of trace DocTwin's own FLUX forgeries carry.
+  - "Same" is not always the same text. The plan's value comes from DocTwin's OCR: for a field that reads "123,000" the plan says "123,00", and the "same" render drops a zero.
+  - The 0.85 OCR ratio lets one-character errors pass ("dispersivo" rendered as "dspersivo").
+- The texture-ratio statistic in the plan did not work (originals score 6.2, the same as renders): it measures text edges, not paper grain. It is dropped.
