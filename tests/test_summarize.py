@@ -31,3 +31,31 @@ def test_rule4_summary_compares_seed_means_with_the_paper(tmp_path):
 
     (tmp_path / "doctwin-det-s2_test_rule4.json").write_text(json.dumps(_report(2, 0.10)))
     assert S.rule4(tmp_path)["reproduced"] is False
+
+
+def _val_report(seed, rate_shift):
+    def block(rate, auc):
+        flag = {"rate": rate, "n_genuine": 100, "rate_ci": None}
+        return {
+            "genuine_flagged_untouched": flag,
+            "genuine_flagged_all": flag,
+            "macro": {"auc_mean": auc},
+            "strata": {"generator": {"g1": {"auc": auc}}},
+        }
+
+    conds = ["none", "jpeg50", "grey"]
+    res = {c: {"ds": block(0.05 + rate_shift + (0.1 if c == "jpeg50" else 0), 0.8)} for c in conds}
+    return {"name": f"m-s{seed}_val_dev", "split": "val", "conditions": conds,
+            "git": {"commit": "abc", "dirty": False}, "threshold": 0.5, "results": res}  # fmt: skip
+
+
+def test_damage_summary_averages_seeds_and_finds_the_worst_condition(tmp_path):
+    for seed, shift in zip((0, 1, 2), (0.0, 0.01, 0.02), strict=True):
+        (tmp_path / f"m-s{seed}_val_dev.json").write_text(json.dumps(_val_report(seed, shift)))
+    out = S.damage(tmp_path, "m")
+    s = out["summary"]["ds"]
+    assert s["clean"] == 0.06
+    assert s["worst_damage"] == "jpeg50"
+    assert s["worst_damage_rate"] == 0.16
+    assert out["by_condition"]["none"]["ds"]["flagged_untouched"]["per_seed"] == [0.05, 0.06, 0.07]
+    assert out["by_condition"]["none"]["ds"]["auc_by_generator"]["g1"]["mean"] == 0.8

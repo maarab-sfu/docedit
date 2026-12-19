@@ -234,3 +234,25 @@ The single rule 4 run (`results/test_runs.jsonl`): released weights, seeds 0, 1 
 Provenance note: all three runs used commit `90bfe2c`, with no code changes. Seeds 1 and 2 are marked `dirty` because seed 0 had already written its report into `results/`. `evaluate.py` now reads the git state at the start of a run and ignores `results/`.
 
 This run is not used to make any choice about our model (rule 4).
+
+## 2026-12-18: Week 1 baselines on validation (D1)
+
+**D61. DocTwin-Det under damage, on validation.** Released weights, seeds 0, 1 and 2, all 20 damage conditions (D50-D53), commit `18cde2b`, clean tree. Per-seed reports: `results/doctwin-det-s{0,1,2}_val_dev.json`. Summary: `results/doctwin-det_val_damage.json`, made by `python -m docedit.summarize damage --model doctwin-det`. Numbers below are means over the three seeds.
+
+What the validation data can and cannot say about DocTwin-Det:
+- **AIForge-Doc v1 (Gemini, Ideogram) is a fair unseen-generator check.** DocTwin-Det never saw these generators.
+- **DocTwin val is not.** Of its 1,234 images, 492 come from DocTwin's own training table (moved to val by D47) and 742 from DocTwin's val table, which likely chose the checkpoint. The generator, FLUX.2-klein, is DocTwin-Det's training generator. Its clean AUC there (0.969) is in-distribution and is not a baseline for the research question.
+- Some v1 genuine pages may be copies of DocTwin-Train pages (shared corpora, D39). We did not split them out on validation.
+
+Findings:
+1. **Damage does not raise false alarms. It lowers all scores.** Untouched genuine pages flagged at threshold 0.5: clean, v1 10.4% and DocTwin 7.9%. Under each colour damage the rate is the same or lower; the highest is resize0.75 on v1 (9.9%). So the "flagged after damage" target is set by the clean rate for this model.
+2. **Compression hurts detection.** v1 macro AUC: clean 0.656, jpeg75 0.600, jpeg50 0.588, webp50 0.588, resize0.5+jpeg75 0.564. Resizing alone and screenshots cost little (0.630-0.644). On DocTwin's own generator, jpeg50 drops AUC from 0.969 to 0.696.
+3. **Greyscale nearly removes the signal.** Grey copies: v1 macro AUC 0.534, DocTwin 0.597, with 1.5-2.4% flagged. The model leans heavily on colour. This is the colour trap in CLAUDE.md, seen in a model that was not trained on AIForge-Doc.
+
+*Why it matters for week 2:* the clean false-alarm rate and the grey and compressed AUC are the gaps to close. Random damage and grey copies during training (week 2) target findings 2 and 3 directly.
+
+**D62. DocTwin-Det CPU time per page.** `results/cpu_timing_doctwin-det-s0.json` and `..._2threads.json`. Batch 1, 100 hash-ordered validation pages after 5 warmup pages, median page 8.7 MP, Ryzen 7 8700F, torch 2.11. Read PNG + preprocess + model:
+- 8 threads: median 283.9 ms, p90 328.5 ms. By step: decode 44.1, preprocess 38.6, model 200.8 ms.
+- 2 threads: median 473.9 ms, p90 572.4 ms, model 397.9 ms.
+- An earlier 8-thread run gave a median of 302.6 ms, so run-to-run spread is about 20 ms.
+A small cloud CPU will have 2 to 4 cores. The 2-thread number is the closer guide for the live service.

@@ -22,11 +22,15 @@
   "pages_timed": 100,
   "warmup_pages": 5,
   "ms_per_page": {
-    "median": 509.1,
-    "p90": 593.1,
-    "mean": 505.9,
-    "max": 701.4
+    "median": 473.9,
+    "p90": 572.4,
+    "mean": 477.1,
+    "max": 643.5
   },
-  "ms_decode_median": 44.6,
+  "ms_median_by_step": {
+    "decode": 40.7,
+    "preprocess": 35.7,
+    "model": 397.9
+  },
   "megapixels_median": 8.7
 }

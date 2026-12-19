@@ -1,10 +1,15 @@
 """Combine per-seed reports into summary files in ``results/``.
 
     python -m docedit.summarize rule4
+    python -m docedit.summarize damage --model doctwin-det
 
 ``rule4``: DocTwin-Det's per-corpus AUC on DocTwin-Bench, mean of three seeds,
 next to the published Table 5 (rule 4, D32). Paper values are copied from
 arXiv 2612.17277v1, Table 5 (page 19), "mean of three seeds".
+
+``damage``: one model's validation scores under every damage condition, per
+dataset: share of genuine pages flagged, macro AUC and AUC per generator, as
+mean and sd over seeds (rules 6 and 7). Reads ``{model}-s{seed}_val_dev.json``.
 """
 
 from __future__ import annotations
@@ -77,11 +82,93 @@ def rule4(results: Path, seeds: tuple[int, ...] = (0, 1, 2)) -> dict:
     }
 
 
+def _stats(reps: list[dict], get) -> dict | None:
+    """Mean and sd over seeds of ``get(report_block)``; None if any is missing or NaN."""
+    vals = []
+    for r in reps:
+        try:
+            v = get(r)
+        except (KeyError, TypeError):
+            return None
+        if v is None or v != v:  # NaN
+            return None
+        vals.append(float(v))
+    out = _mean_sd(vals) if len(vals) > 1 else {"mean": round(vals[0], 4), "sd": None}
+    out["per_seed"] = [round(v, 4) for v in vals]
+    return out
+
+
+def damage(results: Path, model: str, seeds: tuple[int, ...] = (0, 1, 2)) -> dict:
+    reps = [
+        json.loads((results / f"{model}-s{s}_val_dev.json").read_text(encoding="utf-8"))
+        for s in seeds
+    ]
+    conditions = reps[0]["conditions"]
+    for r in reps:
+        if r["split"] != "val" or r["conditions"] != conditions:
+            raise ValueError(f"{r['name']}: not a val run over the same conditions")
+    datasets = sorted(reps[0]["results"][conditions[0]])
+    table: dict = {}
+    for cond in conditions:
+        table[cond] = {}
+        for ds in datasets:
+            blocks = [r["results"][cond][ds] for r in reps]
+            gens = sorted(blocks[0]["strata"]["generator"])
+            table[cond][ds] = {
+                "n_genuine_untouched": blocks[0]["genuine_flagged_untouched"]["n_genuine"],
+                "flagged_untouched": _stats(
+                    blocks, lambda b: b["genuine_flagged_untouched"]["rate"]
+                ),
+                "flagged_untouched_ci_per_seed": [
+                    b["genuine_flagged_untouched"].get("rate_ci") for b in blocks
+                ],
+                "flagged_all": _stats(blocks, lambda b: b["genuine_flagged_all"]["rate"]),
+                "macro_auc": _stats(blocks, lambda b: b["macro"]["auc_mean"]),
+                "auc_by_generator": {
+                    g: _stats(blocks, lambda b, g=g: b["strata"]["generator"][g]["auc"])
+                    for g in gens
+                },
+            }  # fmt: skip
+    worst = {}
+    for ds in datasets:
+        damaged = [c for c in conditions if c not in ("none", "grey")]
+        rates = {c: table[c][ds]["flagged_untouched"]["mean"] for c in damaged}
+        c_max = max(rates, key=rates.get)
+        worst[ds] = {
+            "clean": table["none"][ds]["flagged_untouched"]["mean"],
+            "clean_grey": table["grey"][ds]["flagged_untouched"]["mean"],
+            "worst_damage": c_max,
+            "worst_damage_rate": rates[c_max],
+            "min_macro_auc": min((table[c][ds]["macro_auc"]["mean"], c) for c in conditions),
+        }
+    return {
+        "what": f"{model} on validation under every damage condition (D50-D53), per "
+        "dataset. flagged = share of untouched genuine pages with score > threshold. "
+        "Mean and sd over seeds; intervals are per seed, resampled by page.",
+        "reports": [r["name"] for r in reps],
+        "commits": sorted({r["git"]["commit"] for r in reps}),
+        "dirty": any(r["git"]["dirty"] for r in reps),
+        "threshold": reps[0]["threshold"],
+        "conditions": conditions,
+        "summary": worst,
+        "by_condition": table,
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["rule4"])
+    ap.add_argument("what", choices=["rule4", "damage"])
     ap.add_argument("--results", type=Path, default=Path("results"))
+    ap.add_argument("--model", default="doctwin-det", help="for damage")
     args = ap.parse_args(argv)
+    if args.what == "damage":
+        out = damage(args.results, args.model)
+        path = args.results / f"{args.model}_val_damage.json"
+        path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"-> {path}")
+        for ds, w in out["summary"].items():
+            print(ds, w)
+        return
     out = rule4(args.results)
     path = args.results / "rule4_reproduction.json"
     path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
