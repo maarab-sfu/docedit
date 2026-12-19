@@ -1,0 +1,96 @@
+# Progress
+
+A short, living summary. Details and reasons are in `decisions.md` (D numbers). Every number comes from a file in `results/`.
+
+## Where we are
+
+- **Week 1 is done.** One command scores any model on a fair, locked test.
+- **Waiting on you:** confirm the four targets (see "Open decisions"). Then the week 2 plan.
+- Last updated: 2026-12-18.
+
+## Steps so far
+
+| # | Step | Status |
+|---|---|---|
+| A | Repo, tests, CI, rules (`rules.md`, dated 2026-12-17) | Done |
+| B | One manifest format for all datasets | Done |
+| C | Download DocTwin, AIForge-Doc v1 and v2 | Done |
+| D | Shared-page check, page-level splits, test set locked | Done |
+| E | Damage set: JPEG, WebP, resize, screenshot, greyscale | Done |
+| F | `evaluate.py` and the DocTwin-Det wrapper | Done |
+| G | TruFor wrapper | Done |
+| H | Rule 4 check, then baselines on validation (damage, CPU time) | Done |
+| — | Confirm targets | **Next** |
+| Week 2 | Train a stronger detector | Not started |
+
+## Motivation
+
+Tools can now edit one field on a receipt or form and leave no visible trace. Detectors trained on one image generator often fail on another. Real pages are also compressed, resized or photographed.
+
+**Question:** does a detector still work when the edit comes from a generator it never saw, and the page is then damaged?
+
+The goal is a small, fast model with honest scores, served as a public demo.
+
+## What we tried (week 1)
+
+**A fair test first.** The datasets share source pages (CORD, SROIE, WildReceipt, XFUND). A page in both training and test data would inflate scores.
+- We compared every page across collections by exact hash and perceptual hash (D44).
+- Near-duplicate pages are kept together; groups that touch validation move to validation (D47).
+- The test set is locked by a digest: 7,189 images, 1,645 pages, 5,000 edited (D48). Code refuses to read it without a final flag.
+
+**A trusted scorer.** `evaluate.py` copies DocTwin's own scoring method (D33, D55).
+- Check: the published DocTwin-Det weights reproduce the paper's per-corpus scores within 0.05 points (allowed: 2 points). Source: `results/rule4_reproduction.json`.
+
+**Baselines on validation** (never the test set, D1).
+- DocTwin-Det under 20 damage conditions, 3 seeds (`results/doctwin-det_val_damage.json`).
+- CPU time per page (`results/cpu_timing_doctwin-det-s0*.json`).
+- TruFor works but is slow (about 2.8 s per page on GPU). Full validation runs are not done yet.
+
+## Results so far
+
+DocTwin-Det, published weights, mean of 3 seeds.
+
+**Test set, clean, DocTwin-Bench without DocILE** (`rule4_reproduction.json`)
+
+| Measure | Ours | Paper (with DocILE) |
+|---|---|---|
+| AUC, held-out generator | 0.695 | 0.665 |
+| Genuine pages flagged | 7.7% | 6.8% |
+
+**Validation, AIForge-Doc v1, generators it never saw** (`doctwin-det_val_damage.json`)
+
+| Condition | AUC | Genuine pages flagged |
+|---|---|---|
+| Clean | 0.656 | 10.4% |
+| JPEG 50 | 0.588 | 5.6% |
+| Resize 0.5 + JPEG 75 | 0.564 | 4.7% |
+| Greyscale | 0.534 | 2.4% |
+
+**CPU time per page** (`cpu_timing_doctwin-det-s0*.json`): 284 ms median on 8 threads, 474 ms on 2.
+
+**What we learned**
+1. Damage does not raise false alarms. It lowers all scores.
+2. Compression hurts detection. Greyscale almost removes it: the model relies on colour.
+3. The false-alarm rate is already too high on clean pages.
+
+## What we are trying now
+
+Fixing the targets before any training. Proposed:
+
+| Measure | Baseline | Target |
+|---|---|---|
+| AUC, unseen generator | 0.695 | 0.75 or higher |
+| Genuine pages flagged, clean | 7.7% | 5% or lower |
+| Genuine pages flagged, worst damage | 9.9% (v1 val) | 5% or lower |
+| CPU time per page, 2 threads | 474 ms | Under 300 ms |
+| *New:* AUC on greyscale, unseen generator | 0.534 (v1 val) | 0.65 or higher |
+
+## Open decisions
+
+- Confirm the targets above (2-thread timing and the greyscale AUC target are new).
+- Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
+- The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.
+
+## Next (week 2, plan to be approved)
+
+Retrain an EfficientNet-B0 detector on the cleaned data. Then test, one at a time with 3 seeds: another generator, random damage in training, greyscale copies, and redrawn genuine fields.
