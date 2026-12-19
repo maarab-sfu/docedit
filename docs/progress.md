@@ -6,7 +6,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
-- **Week 2 started.** R0 training is done (3 seeds). **Paused** before scoring, at your request. Scoring on validation takes about 1 h 45 min.
+- **Week 2.** R0 (baseline retrain) is done and scored (D65). Next: R1 (+ Gemini) and a first FLUX redraw test.
 - **Waiting on you:** which FLUX.2-klein to download for redrawn fields (see "Open decisions").
 - Last updated: 2026-12-18, evening.
 
@@ -24,7 +24,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | H | Rule 4 check, then baselines on validation (damage, CPU time) | Done |
 | — | Confirm targets | Done |
 | Week 2 | Train a stronger detector | **In progress** |
-| R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Trained; scoring paused |
+| R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | Waiting |
 | R2 | + random damage in training | Waiting |
 | R3 | + redrawn fields | Needs a FLUX download |
@@ -82,6 +82,18 @@ Not a gain: this is the paper's own model on a smaller test set. Without DocILE 
 2. Compression hurts detection. Greyscale almost removes it: the model relies on colour.
 3. The false-alarm rate is already too high on clean pages.
 
+**R0 vs DocTwin-Det, validation, AIForge-Doc v1** (`r0_val_damage.json`, `doctwin-det_val_damage.json`)
+
+| | DocTwin-Det | R0 |
+|---|---|---|
+| Main score: Ideogram AUC, mean of 20 conditions | 0.574 | 0.588 |
+| Ideogram AUC, clean | 0.675 | 0.619 |
+| Ideogram AUC, greyscale | 0.543 | 0.585 |
+| Genuine pages flagged, clean | 10.4% | 13.2% |
+| Genuine pages flagged, worst damage | 9.9% | 17.3% |
+
+R0 trained on about a fifth of DocTwin-Det's data: 78% of DocTwin-Train is DocILE, which we do not have. R0 is the baseline from now on, because R1 to R3 share its data.
+
 ## Targets (confirmed 2026-12-18)
 
 Measured once on the locked test, DocTwin-Bench without DocILE, at the frozen threshold.
@@ -104,14 +116,6 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 - **How epochs are chosen:** on validation pages of the training generators only. Ideogram is never seen during a run (D64).
 - **R0 recipe:** DocTwin-Det's exact settings, read from its released checkpoint. So any change in R0 comes from the data alone (D64).
 - Training speed: about 75 s per epoch, about 45 minutes per seed.
-
-## How to resume
-
-Score the three R0 seeds on validation (about 35 min each):
-
-```
-for s in 0 1 2; do .venv/Scripts/python.exe -m docedit.evaluate --model doctwin-det --ckpt data/runs/r0-s$s/best.pth --split val --damage eval --workers 8; done
-```
 
 ## Open decisions
 

@@ -1,0 +1,2599 @@
+{
+  "what": "r0 on validation under every damage condition (D50-D53), per dataset. flagged = share of untouched genuine pages with score > threshold. Mean and sd over seeds; intervals are per seed, resampled by page.",
+  "reports": [
+    "r0-s0_val_dev",
+    "r0-s1_val_dev",
+    "r0-s2_val_dev"
+  ],
+  "commits": [
+    "38442e056cc2f5ddebb19b2867c3b51a2c8b25c8"
+  ],
+  "dirty": false,
+  "threshold": 0.5,
+  "conditions": [
+    "none",
+    "jpeg90",
+    "jpeg75",
+    "jpeg50",
+    "webp80",
+    "webp50",
+    "resize0.75",
+    "resize0.5",
+    "resize0.5+jpeg75",
+    "screenshot",
+    "grey",
+    "jpeg90+grey",
+    "jpeg75+grey",
+    "jpeg50+grey",
+    "webp80+grey",
+    "webp50+grey",
+    "resize0.75+grey",
+    "resize0.5+grey",
+    "resize0.5+jpeg75+grey",
+    "screenshot+grey"
+  ],
+  "summary": {
+    "aiforge-v1": {
+      "clean": 0.132,
+      "clean_grey": 0.0454,
+      "worst_damage": "webp80",
+      "worst_damage_rate": 0.1731,
+      "min_macro_auc": [
+        0.5449,
+        "screenshot+grey"
+      ]
+    },
+    "doctwin": {
+      "clean": 0.1075,
+      "clean_grey": 0.0318,
+      "worst_damage": "webp80",
+      "worst_damage_rate": 0.1493,
+      "min_macro_auc": [
+        0.6268,
+        "screenshot+grey"
+      ]
+    }
+  },
+  "by_condition": {
+    "none": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.132,
+          "sd": 0.0282,
+          "per_seed": [
+            0.1003,
+            0.1542,
+            0.1414
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.06958762886597938,
+            "hi": 0.13110539845758354,
+            "draws": 2000
+          },
+          {
+            "lo": 0.11854908170566877,
+            "hi": 0.19072164948453607,
+            "draws": 2000
+          },
+          {
+            "lo": 0.1056701030927835,
+            "hi": 0.17737789203084833,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.132,
+          "sd": 0.0282,
+          "per_seed": [
+            0.1003,
+            0.1542,
+            0.1414
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.619,
+          "sd": 0.0064,
+          "per_seed": [
+            0.6194,
+            0.6124,
+            0.6252
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.619,
+            "sd": 0.0182,
+            "per_seed": [
+              0.6159,
+              0.6025,
+              0.6385
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.619,
+            "sd": 0.0062,
+            "per_seed": [
+              0.6229,
+              0.6223,
+              0.6118
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.1075,
+          "sd": 0.0215,
+          "per_seed": [
+            0.0896,
+            0.1313,
+            0.1015
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.05970149253731343,
+            "hi": 0.12238805970149254,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0955223880597015,
+            "hi": 0.16716417910447762,
+            "draws": 2000
+          },
+          {
+            "lo": 0.07164179104477612,
+            "hi": 0.13432835820895522,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0935,
+          "sd": 0.015,
+          "per_seed": [
+            0.0804,
+            0.1098,
+            0.0902
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.9376,
+          "sd": 0.0008,
+          "per_seed": [
+            0.9369,
+            0.9384,
+            0.9374
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.9308,
+            "sd": 0.0003,
+            "per_seed": [
+              0.9308,
+              0.9305,
+              0.9311
+            ]
+          }
+        }
+      }
+    },
+    "jpeg90": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.114,
+          "sd": 0.0264,
+          "per_seed": [
+            0.0848,
+            0.1362,
+            0.1208
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.05881977791116447,
+            "hi": 0.11311053984575835,
+            "draws": 2000
+          },
+          {
+            "lo": 0.10282776349614396,
+            "hi": 0.17135549872122763,
+            "draws": 2000
+          },
+          {
+            "lo": 0.08762886597938144,
+            "hi": 0.15463917525773196,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.114,
+          "sd": 0.0264,
+          "per_seed": [
+            0.0848,
+            0.1362,
+            0.1208
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6105,
+          "sd": 0.0039,
+          "per_seed": [
+            0.612,
+            0.606,
+            0.6133
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.6163,
+            "sd": 0.0088,
+            "per_seed": [
+              0.6137,
+              0.609,
+              0.6261
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.6047,
+            "sd": 0.005,
+            "per_seed": [
+              0.6103,
+              0.6031,
+              0.6006
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0896,
+          "sd": 0.0186,
+          "per_seed": [
+            0.0746,
+            0.1104,
+            0.0836
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.04776119402985075,
+            "hi": 0.1044776119402985,
+            "draws": 2000
+          },
+          {
+            "lo": 0.07761194029850746,
+            "hi": 0.14626865671641792,
+            "draws": 2000
+          },
+          {
+            "lo": 0.056716417910447764,
+            "hi": 0.11343283582089553,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0725,
+          "sd": 0.0141,
+          "per_seed": [
+            0.0608,
+            0.0882,
+            0.0686
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.8587,
+          "sd": 0.0021,
+          "per_seed": [
+            0.857,
+            0.858,
+            0.8611
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.8482,
+            "sd": 0.0032,
+            "per_seed": [
+              0.8452,
+              0.848,
+              0.8515
+            ]
+          }
+        }
+      }
+    },
+    "jpeg75": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.108,
+          "sd": 0.0253,
+          "per_seed": [
+            0.0797,
+            0.1157,
+            0.1285
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.05398457583547558,
+            "hi": 0.10796915167095116,
+            "draws": 2000
+          },
+          {
+            "lo": 0.08483290488431877,
+            "hi": 0.14871794871794872,
+            "draws": 2000
+          },
+          {
+            "lo": 0.09536082474226804,
+            "hi": 0.16279069767441862,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.108,
+          "sd": 0.0253,
+          "per_seed": [
+            0.0797,
+            0.1157,
+            0.1285
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6049,
+          "sd": 0.0074,
+          "per_seed": [
+            0.613,
+            0.5988,
+            0.6028
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.6106,
+            "sd": 0.0126,
+            "per_seed": [
+              0.6225,
+              0.5975,
+              0.6117
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5992,
+            "sd": 0.0049,
+            "per_seed": [
+              0.6035,
+              0.6001,
+              0.5939
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0876,
+          "sd": 0.0164,
+          "per_seed": [
+            0.0687,
+            0.0985,
+            0.0955
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.04477611940298507,
+            "hi": 0.0955223880597015,
+            "draws": 2000
+          },
+          {
+            "lo": 0.06567164179104477,
+            "hi": 0.13134328358208955,
+            "draws": 2000
+          },
+          {
+            "lo": 0.06567164179104477,
+            "hi": 0.1253731343283582,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0673,
+          "sd": 0.0142,
+          "per_seed": [
+            0.051,
+            0.0765,
+            0.0745
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.8386,
+          "sd": 0.0026,
+          "per_seed": [
+            0.8398,
+            0.8356,
+            0.8403
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.826,
+            "sd": 0.0003,
+            "per_seed": [
+              0.826,
+              0.8258,
+              0.8263
+            ]
+          }
+        }
+      }
+    },
+    "jpeg50": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0651,
+          "sd": 0.0148,
+          "per_seed": [
+            0.0566,
+            0.0823,
+            0.0566
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.033419023136246784,
+            "hi": 0.08010335917312661,
+            "draws": 2000
+          },
+          {
+            "lo": 0.056555269922879174,
+            "hi": 0.11082474226804123,
+            "draws": 2000
+          },
+          {
+            "lo": 0.035897435897435895,
+            "hi": 0.07989690721649484,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0651,
+          "sd": 0.0148,
+          "per_seed": [
+            0.0566,
+            0.0823,
+            0.0566
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5966,
+          "sd": 0.0081,
+          "per_seed": [
+            0.6058,
+            0.5909,
+            0.593
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5968,
+            "sd": 0.0131,
+            "per_seed": [
+              0.6101,
+              0.5838,
+              0.5965
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5964,
+            "sd": 0.0061,
+            "per_seed": [
+              0.6016,
+              0.5979,
+              0.5896
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0488,
+          "sd": 0.0175,
+          "per_seed": [
+            0.0418,
+            0.0687,
+            0.0358
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.020895522388059702,
+            "hi": 0.0626865671641791,
+            "draws": 2000
+          },
+          {
+            "lo": 0.04477611940298507,
+            "hi": 0.09559701492537273,
+            "draws": 2000
+          },
+          {
+            "lo": 0.01791044776119403,
+            "hi": 0.056716417910447764,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0366,
+          "sd": 0.0158,
+          "per_seed": [
+            0.0275,
+            0.0549,
+            0.0275
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.7634,
+          "sd": 0.014,
+          "per_seed": [
+            0.7598,
+            0.7516,
+            0.7788
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.7466,
+            "sd": 0.0113,
+            "per_seed": [
+              0.7407,
+              0.7395,
+              0.7597
+            ]
+          }
+        }
+      }
+    },
+    "webp80": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.1731,
+          "sd": 0.0268,
+          "per_seed": [
+            0.1517,
+            0.2031,
+            0.1645
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.11597938144329897,
+            "hi": 0.18766066838046272,
+            "draws": 2000
+          },
+          {
+            "lo": 0.16494845360824742,
+            "hi": 0.2416452442159383,
+            "draws": 2000
+          },
+          {
+            "lo": 0.12853470437017994,
+            "hi": 0.20308483290488433,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1731,
+          "sd": 0.0268,
+          "per_seed": [
+            0.1517,
+            0.2031,
+            0.1645
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5925,
+          "sd": 0.0082,
+          "per_seed": [
+            0.6013,
+            0.5911,
+            0.5852
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5959,
+            "sd": 0.0107,
+            "per_seed": [
+              0.6083,
+              0.5895,
+              0.5899
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5892,
+            "sd": 0.0076,
+            "per_seed": [
+              0.5944,
+              0.5927,
+              0.5805
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.1493,
+          "sd": 0.0285,
+          "per_seed": [
+            0.1313,
+            0.1821,
+            0.1343
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.0955223880597015,
+            "hi": 0.16716417910447762,
+            "draws": 2000
+          },
+          {
+            "lo": 0.14029850746268657,
+            "hi": 0.22388059701492538,
+            "draws": 2000
+          },
+          {
+            "lo": 0.10149253731343283,
+            "hi": 0.1701492537313433,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1327,
+          "sd": 0.0227,
+          "per_seed": [
+            0.1216,
+            0.1588,
+            0.1176
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.8268,
+          "sd": 0.0062,
+          "per_seed": [
+            0.8314,
+            0.8198,
+            0.8293
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.8164,
+            "sd": 0.0053,
+            "per_seed": [
+              0.8193,
+              0.8102,
+              0.8196
+            ]
+          }
+        }
+      }
+    },
+    "webp50": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.1465,
+          "sd": 0.0204,
+          "per_seed": [
+            0.1234,
+            0.1542,
+            0.162
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.09020618556701031,
+            "hi": 0.15642030848329044,
+            "draws": 2000
+          },
+          {
+            "lo": 0.11627906976744186,
+            "hi": 0.19073397000452855,
+            "draws": 2000
+          },
+          {
+            "lo": 0.12660682889794614,
+            "hi": 0.2,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1465,
+          "sd": 0.0204,
+          "per_seed": [
+            0.1234,
+            0.1542,
+            0.162
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5939,
+          "sd": 0.0038,
+          "per_seed": [
+            0.5981,
+            0.5931,
+            0.5907
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.6147,
+            "sd": 0.004,
+            "per_seed": [
+              0.6184,
+              0.6152,
+              0.6104
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5732,
+            "sd": 0.0039,
+            "per_seed": [
+              0.5777,
+              0.571,
+              0.571
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.1144,
+          "sd": 0.0121,
+          "per_seed": [
+            0.1015,
+            0.1254,
+            0.1164
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.07164179104477612,
+            "hi": 0.13432835820895522,
+            "draws": 2000
+          },
+          {
+            "lo": 0.09253731343283582,
+            "hi": 0.16119402985074627,
+            "draws": 2000
+          },
+          {
+            "lo": 0.08358208955223881,
+            "hi": 0.15223880597014924,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1007,
+          "sd": 0.0069,
+          "per_seed": [
+            0.0941,
+            0.1078,
+            0.1
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.7798,
+          "sd": 0.0068,
+          "per_seed": [
+            0.7861,
+            0.7807,
+            0.7725
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.7693,
+            "sd": 0.0078,
+            "per_seed": [
+              0.776,
+              0.7711,
+              0.7607
+            ]
+          }
+        }
+      }
+    },
+    "resize0.75": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.1208,
+          "sd": 0.0236,
+          "per_seed": [
+            0.1003,
+            0.1465,
+            0.1157
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.06958762886597938,
+            "hi": 0.13110539845758354,
+            "draws": 2000
+          },
+          {
+            "lo": 0.11110395189003436,
+            "hi": 0.18298969072164947,
+            "draws": 2000
+          },
+          {
+            "lo": 0.082687338501292,
+            "hi": 0.14871794871794872,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1208,
+          "sd": 0.0236,
+          "per_seed": [
+            0.1003,
+            0.1465,
+            0.1157
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6063,
+          "sd": 0.0061,
+          "per_seed": [
+            0.6105,
+            0.5993,
+            0.6091
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5984,
+            "sd": 0.012,
+            "per_seed": [
+              0.6002,
+              0.5856,
+              0.6093
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.6142,
+            "sd": 0.0061,
+            "per_seed": [
+              0.6208,
+              0.613,
+              0.6089
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.1005,
+          "sd": 0.0164,
+          "per_seed": [
+            0.0896,
+            0.1194,
+            0.0925
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.05970149253731343,
+            "hi": 0.12238805970149254,
+            "draws": 2000
+          },
+          {
+            "lo": 0.08358208955223881,
+            "hi": 0.15522388059701492,
+            "draws": 2000
+          },
+          {
+            "lo": 0.06567164179104477,
+            "hi": 0.12246268656716378,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0856,
+          "sd": 0.0108,
+          "per_seed": [
+            0.0784,
+            0.098,
+            0.0804
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.9278,
+          "sd": 0.0025,
+          "per_seed": [
+            0.925,
+            0.9287,
+            0.9297
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.9196,
+            "sd": 0.0023,
+            "per_seed": [
+              0.9172,
+              0.9199,
+              0.9218
+            ]
+          }
+        }
+      }
+    },
+    "resize0.5": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.1174,
+          "sd": 0.0275,
+          "per_seed": [
+            0.1003,
+            0.1491,
+            0.1028
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.07197943444730077,
+            "hi": 0.13110539845758354,
+            "draws": 2000
+          },
+          {
+            "lo": 0.1134020618556701,
+            "hi": 0.18416689130106037,
+            "draws": 2000
+          },
+          {
+            "lo": 0.07235142118863049,
+            "hi": 0.1343669250645995,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1174,
+          "sd": 0.0275,
+          "per_seed": [
+            0.1003,
+            0.1491,
+            0.1028
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5978,
+          "sd": 0.0046,
+          "per_seed": [
+            0.5979,
+            0.5931,
+            0.6024
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5898,
+            "sd": 0.0099,
+            "per_seed": [
+              0.5877,
+              0.5811,
+              0.6006
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.6058,
+            "sd": 0.002,
+            "per_seed": [
+              0.608,
+              0.6052,
+              0.6042
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0955,
+          "sd": 0.0209,
+          "per_seed": [
+            0.0866,
+            0.1194,
+            0.0806
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.056716417910447764,
+            "hi": 0.11641791044776119,
+            "draws": 2000
+          },
+          {
+            "lo": 0.08656716417910448,
+            "hi": 0.15522388059701492,
+            "draws": 2000
+          },
+          {
+            "lo": 0.05373134328358209,
+            "hi": 0.10746268656716418,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.085,
+          "sd": 0.0139,
+          "per_seed": [
+            0.0824,
+            0.1,
+            0.0725
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.912,
+          "sd": 0.0039,
+          "per_seed": [
+            0.9083,
+            0.9115,
+            0.9162
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.9022,
+            "sd": 0.0043,
+            "per_seed": [
+              0.8989,
+              0.9006,
+              0.907
+            ]
+          }
+        }
+      }
+    },
+    "resize0.5+jpeg75": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0557,
+          "sd": 0.0059,
+          "per_seed": [
+            0.0488,
+            0.0591,
+            0.0591
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.028277634961439587,
+            "hi": 0.07197943444730077,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03836317135549872,
+            "hi": 0.08461538461538462,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03617337968512747,
+            "hi": 0.08483290488431877,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0557,
+          "sd": 0.0059,
+          "per_seed": [
+            0.0488,
+            0.0591,
+            0.0591
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5876,
+          "sd": 0.0047,
+          "per_seed": [
+            0.5858,
+            0.5929,
+            0.584
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.594,
+            "sd": 0.0043,
+            "per_seed": [
+              0.589,
+              0.5964,
+              0.5966
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5811,
+            "sd": 0.0092,
+            "per_seed": [
+              0.5825,
+              0.5895,
+              0.5713
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0368,
+          "sd": 0.0121,
+          "per_seed": [
+            0.0299,
+            0.0507,
+            0.0299
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.011940298507462687,
+            "hi": 0.04776119402985075,
+            "draws": 2000
+          },
+          {
+            "lo": 0.029850746268656716,
+            "hi": 0.07462686567164178,
+            "draws": 2000
+          },
+          {
+            "lo": 0.011940298507462687,
+            "hi": 0.050746268656716415,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0314,
+          "sd": 0.0085,
+          "per_seed": [
+            0.0255,
+            0.0412,
+            0.0275
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.7612,
+          "sd": 0.0035,
+          "per_seed": [
+            0.7577,
+            0.7612,
+            0.7647
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.7492,
+            "sd": 0.0049,
+            "per_seed": [
+              0.7437,
+              0.7512,
+              0.7527
+            ]
+          }
+        }
+      }
+    },
+    "screenshot": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.1285,
+          "sd": 0.0379,
+          "per_seed": [
+            0.1054,
+            0.1722,
+            0.108
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.07474226804123711,
+            "hi": 0.13659793814432988,
+            "draws": 2000
+          },
+          {
+            "lo": 0.13624678663239073,
+            "hi": 0.211340206185567,
+            "draws": 2000
+          },
+          {
+            "lo": 0.07731958762886598,
+            "hi": 0.13846153846153847,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.1285,
+          "sd": 0.0379,
+          "per_seed": [
+            0.1054,
+            0.1722,
+            0.108
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6021,
+          "sd": 0.0074,
+          "per_seed": [
+            0.5968,
+            0.5989,
+            0.6106
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5957,
+            "sd": 0.0106,
+            "per_seed": [
+              0.5939,
+              0.586,
+              0.6071
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.6085,
+            "sd": 0.0077,
+            "per_seed": [
+              0.5997,
+              0.6117,
+              0.6141
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.1134,
+          "sd": 0.0166,
+          "per_seed": [
+            0.0985,
+            0.1313,
+            0.1104
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.06865671641791045,
+            "hi": 0.13134328358208955,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0955223880597015,
+            "hi": 0.1701492537313433,
+            "draws": 2000
+          },
+          {
+            "lo": 0.07761194029850746,
+            "hi": 0.14328358208955225,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0935,
+          "sd": 0.0152,
+          "per_seed": [
+            0.0765,
+            0.1059,
+            0.098
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.9158,
+          "sd": 0.0048,
+          "per_seed": [
+            0.9158,
+            0.911,
+            0.9207
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.9042,
+            "sd": 0.0054,
+            "per_seed": [
+              0.9023,
+              0.8999,
+              0.9102
+            ]
+          }
+        }
+      }
+    },
+    "grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0454,
+          "sd": 0.0272,
+          "per_seed": [
+            0.0411,
+            0.0746,
+            0.0206
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.02313624678663239,
+            "hi": 0.061855670103092786,
+            "draws": 2000
+          },
+          {
+            "lo": 0.05097228814006223,
+            "hi": 0.10052195716454884,
+            "draws": 2000
+          },
+          {
+            "lo": 0.007731958762886598,
+            "hi": 0.035897435897435895,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0454,
+          "sd": 0.0272,
+          "per_seed": [
+            0.0411,
+            0.0746,
+            0.0206
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5646,
+          "sd": 0.0055,
+          "per_seed": [
+            0.5585,
+            0.566,
+            0.5693
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5444,
+            "sd": 0.012,
+            "per_seed": [
+              0.5319,
+              0.5558,
+              0.5455
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5848,
+            "sd": 0.0085,
+            "per_seed": [
+              0.5851,
+              0.5762,
+              0.5932
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0318,
+          "sd": 0.0224,
+          "per_seed": [
+            0.0328,
+            0.0537,
+            0.009
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.014925373134328358,
+            "hi": 0.05373134328358209,
+            "draws": 2000
+          },
+          {
+            "lo": 0.029850746268656716,
+            "hi": 0.08059701492537313,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0,
+            "hi": 0.020895522388059702,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0281,
+          "sd": 0.0216,
+          "per_seed": [
+            0.0294,
+            0.049,
+            0.0059
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.7046,
+          "sd": 0.0388,
+          "per_seed": [
+            0.6696,
+            0.698,
+            0.7462
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6798,
+            "sd": 0.0268,
+            "per_seed": [
+              0.6557,
+              0.6751,
+              0.7087
+            ]
+          }
+        }
+      }
+    },
+    "jpeg90+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0411,
+          "sd": 0.0261,
+          "per_seed": [
+            0.036,
+            0.0694,
+            0.018
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.01804123711340206,
+            "hi": 0.054313626360554056,
+            "draws": 2000
+          },
+          {
+            "lo": 0.046153846153846156,
+            "hi": 0.09536082474226804,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0076726342710997444,
+            "hi": 0.031063760185570385,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0411,
+          "sd": 0.0261,
+          "per_seed": [
+            0.036,
+            0.0694,
+            0.018
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5616,
+          "sd": 0.0033,
+          "per_seed": [
+            0.5579,
+            0.563,
+            0.5639
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5405,
+            "sd": 0.0093,
+            "per_seed": [
+              0.5321,
+              0.5505,
+              0.5387
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5827,
+            "sd": 0.0068,
+            "per_seed": [
+              0.5836,
+              0.5755,
+              0.5891
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0289,
+          "sd": 0.0194,
+          "per_seed": [
+            0.0299,
+            0.0478,
+            0.009
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.014925373134328358,
+            "hi": 0.050746268656716415,
+            "draws": 2000
+          },
+          {
+            "lo": 0.026865671641791045,
+            "hi": 0.07164179104477612,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0,
+            "hi": 0.020895522388059702,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0261,
+          "sd": 0.0196,
+          "per_seed": [
+            0.0275,
+            0.0451,
+            0.0059
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.7022,
+          "sd": 0.0381,
+          "per_seed": [
+            0.6679,
+            0.6954,
+            0.7432
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6774,
+            "sd": 0.0258,
+            "per_seed": [
+              0.6548,
+              0.672,
+              0.7055
+            ]
+          }
+        }
+      }
+    },
+    "jpeg75+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0463,
+          "sd": 0.021,
+          "per_seed": [
+            0.0411,
+            0.0694,
+            0.0283
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.023076923076923078,
+            "hi": 0.06201550387596899,
+            "draws": 2000
+          },
+          {
+            "lo": 0.046153846153846156,
+            "hi": 0.09512180982164149,
+            "draws": 2000
+          },
+          {
+            "lo": 0.012919896640826873,
+            "hi": 0.04627249357326478,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0463,
+          "sd": 0.021,
+          "per_seed": [
+            0.0411,
+            0.0694,
+            0.0283
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.558,
+          "sd": 0.0043,
+          "per_seed": [
+            0.5537,
+            0.5579,
+            0.5623
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5344,
+            "sd": 0.0079,
+            "per_seed": [
+              0.5259,
+              0.5414,
+              0.5358
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5816,
+            "sd": 0.0072,
+            "per_seed": [
+              0.5815,
+              0.5744,
+              0.5888
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0328,
+          "sd": 0.0196,
+          "per_seed": [
+            0.0358,
+            0.0507,
+            0.0119
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.01791044776119403,
+            "hi": 0.056716417910447764,
+            "draws": 2000
+          },
+          {
+            "lo": 0.026865671641791045,
+            "hi": 0.07462686567164178,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0029850746268656717,
+            "hi": 0.023880597014925373,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0281,
+          "sd": 0.0177,
+          "per_seed": [
+            0.0294,
+            0.0451,
+            0.0098
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6943,
+          "sd": 0.0387,
+          "per_seed": [
+            0.6641,
+            0.6808,
+            0.7379
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6717,
+            "sd": 0.0288,
+            "per_seed": [
+              0.6481,
+              0.6633,
+              0.7038
+            ]
+          }
+        }
+      }
+    },
+    "jpeg50+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0497,
+          "sd": 0.0263,
+          "per_seed": [
+            0.0386,
+            0.0797,
+            0.0308
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.020618556701030927,
+            "hi": 0.059278350515463915,
+            "draws": 2000
+          },
+          {
+            "lo": 0.05412371134020619,
+            "hi": 0.1076923076923077,
+            "draws": 2000
+          },
+          {
+            "lo": 0.015424164524421594,
+            "hi": 0.04896907216494845,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0497,
+          "sd": 0.0263,
+          "per_seed": [
+            0.0386,
+            0.0797,
+            0.0308
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5581,
+          "sd": 0.0095,
+          "per_seed": [
+            0.5507,
+            0.5548,
+            0.5688
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5368,
+            "sd": 0.0078,
+            "per_seed": [
+              0.5279,
+              0.5403,
+              0.5421
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5794,
+            "sd": 0.0141,
+            "per_seed": [
+              0.5736,
+              0.5692,
+              0.5955
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0328,
+          "sd": 0.0274,
+          "per_seed": [
+            0.0269,
+            0.0627,
+            0.009
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.011940298507462687,
+            "hi": 0.04477611940298507,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03582089552238806,
+            "hi": 0.08955223880597014,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0,
+            "hi": 0.020895522388059702,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.034,
+          "sd": 0.0275,
+          "per_seed": [
+            0.0353,
+            0.0608,
+            0.0059
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6777,
+          "sd": 0.0423,
+          "per_seed": [
+            0.644,
+            0.6639,
+            0.7252
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6589,
+            "sd": 0.0321,
+            "per_seed": [
+              0.6329,
+              0.6489,
+              0.6948
+            ]
+          }
+        }
+      }
+    },
+    "webp80+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0566,
+          "sd": 0.0334,
+          "per_seed": [
+            0.0566,
+            0.09,
+            0.0231
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.03350515463917526,
+            "hi": 0.07990206851541061,
+            "draws": 2000
+          },
+          {
+            "lo": 0.061855670103092786,
+            "hi": 0.11825954734582457,
+            "draws": 2000
+          },
+          {
+            "lo": 0.010256410256410256,
+            "hi": 0.03875968992248062,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0566,
+          "sd": 0.0334,
+          "per_seed": [
+            0.0566,
+            0.09,
+            0.0231
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5567,
+          "sd": 0.0051,
+          "per_seed": [
+            0.5566,
+            0.5517,
+            0.5619
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5365,
+            "sd": 0.0021,
+            "per_seed": [
+              0.5376,
+              0.5378,
+              0.534
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.577,
+            "sd": 0.0122,
+            "per_seed": [
+              0.5756,
+              0.5656,
+              0.5899
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0448,
+          "sd": 0.0255,
+          "per_seed": [
+            0.0478,
+            0.0687,
+            0.0179
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.026865671641791045,
+            "hi": 0.07164179104477612,
+            "draws": 2000
+          },
+          {
+            "lo": 0.04477611940298507,
+            "hi": 0.09850746268656717,
+            "draws": 2000
+          },
+          {
+            "lo": 0.005970149253731343,
+            "hi": 0.03283582089552239,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0451,
+          "sd": 0.0256,
+          "per_seed": [
+            0.0569,
+            0.0627,
+            0.0157
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6831,
+          "sd": 0.0379,
+          "per_seed": [
+            0.6531,
+            0.6705,
+            0.7257
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.663,
+            "sd": 0.0294,
+            "per_seed": [
+              0.6386,
+              0.6547,
+              0.6957
+            ]
+          }
+        }
+      }
+    },
+    "webp50+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0566,
+          "sd": 0.0245,
+          "per_seed": [
+            0.0694,
+            0.072,
+            0.0283
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.04381443298969072,
+            "hi": 0.09511568123393316,
+            "draws": 2000
+          },
+          {
+            "lo": 0.04639175257731959,
+            "hi": 0.09819121447028424,
+            "draws": 2000
+          },
+          {
+            "lo": 0.01288659793814433,
+            "hi": 0.04592130330393025,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0566,
+          "sd": 0.0245,
+          "per_seed": [
+            0.0694,
+            0.072,
+            0.0283
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.553,
+          "sd": 0.0095,
+          "per_seed": [
+            0.5466,
+            0.5484,
+            0.5639
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5358,
+            "sd": 0.0071,
+            "per_seed": [
+              0.5277,
+              0.5405,
+              0.5393
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5701,
+            "sd": 0.0165,
+            "per_seed": [
+              0.5656,
+              0.5563,
+              0.5884
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0458,
+          "sd": 0.019,
+          "per_seed": [
+            0.0567,
+            0.0567,
+            0.0239
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.03574626865671642,
+            "hi": 0.08067164179104437,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03283582089552239,
+            "hi": 0.08358208955223881,
+            "draws": 2000
+          },
+          {
+            "lo": 0.008955223880597015,
+            "hi": 0.041791044776119404,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0529,
+          "sd": 0.0302,
+          "per_seed": [
+            0.0784,
+            0.0608,
+            0.0196
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6752,
+          "sd": 0.0412,
+          "per_seed": [
+            0.6407,
+            0.6642,
+            0.7208
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6571,
+            "sd": 0.0351,
+            "per_seed": [
+              0.627,
+              0.6487,
+              0.6956
+            ]
+          }
+        }
+      }
+    },
+    "resize0.75+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0454,
+          "sd": 0.0357,
+          "per_seed": [
+            0.036,
+            0.0848,
+            0.0154
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.01808785529715762,
+            "hi": 0.05641025641025641,
+            "draws": 2000
+          },
+          {
+            "lo": 0.05912596401028278,
+            "hi": 0.11282051282051282,
+            "draws": 2000
+          },
+          {
+            "lo": 0.005128205128205128,
+            "hi": 0.028423772609819122,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0454,
+          "sd": 0.0357,
+          "per_seed": [
+            0.036,
+            0.0848,
+            0.0154
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5581,
+          "sd": 0.0028,
+          "per_seed": [
+            0.5554,
+            0.5578,
+            0.5611
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5333,
+            "sd": 0.0047,
+            "per_seed": [
+              0.529,
+              0.5383,
+              0.5327
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5828,
+            "sd": 0.0061,
+            "per_seed": [
+              0.5818,
+              0.5772,
+              0.5894
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0318,
+          "sd": 0.0287,
+          "per_seed": [
+            0.0269,
+            0.0627,
+            0.006
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.011940298507462687,
+            "hi": 0.04477611940298507,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03880597014925373,
+            "hi": 0.08955223880597014,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0,
+            "hi": 0.014925373134328358,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0268,
+          "sd": 0.0259,
+          "per_seed": [
+            0.0216,
+            0.0549,
+            0.0039
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6898,
+          "sd": 0.0357,
+          "per_seed": [
+            0.6601,
+            0.6798,
+            0.7293
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6674,
+            "sd": 0.0245,
+            "per_seed": [
+              0.6457,
+              0.6624,
+              0.694
+            ]
+          }
+        }
+      }
+    },
+    "resize0.5+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0471,
+          "sd": 0.0372,
+          "per_seed": [
+            0.0283,
+            0.09,
+            0.0231
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.01288659793814433,
+            "hi": 0.04627249357326478,
+            "draws": 2000
+          },
+          {
+            "lo": 0.061855670103092786,
+            "hi": 0.11990562529359565,
+            "draws": 2000
+          },
+          {
+            "lo": 0.010256410256410256,
+            "hi": 0.04092071611253197,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0471,
+          "sd": 0.0372,
+          "per_seed": [
+            0.0283,
+            0.09,
+            0.0231
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5528,
+          "sd": 0.0061,
+          "per_seed": [
+            0.5476,
+            0.5512,
+            0.5596
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5297,
+            "sd": 0.0054,
+            "per_seed": [
+              0.5235,
+              0.5335,
+              0.5321
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5759,
+            "sd": 0.0097,
+            "per_seed": [
+              0.5718,
+              0.569,
+              0.587
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0318,
+          "sd": 0.0299,
+          "per_seed": [
+            0.0209,
+            0.0657,
+            0.009
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.005970149253731343,
+            "hi": 0.03880597014925373,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03880597014925373,
+            "hi": 0.09261194029850706,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0,
+            "hi": 0.020895522388059702,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0294,
+          "sd": 0.0293,
+          "per_seed": [
+            0.0176,
+            0.0627,
+            0.0078
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6678,
+          "sd": 0.0366,
+          "per_seed": [
+            0.6346,
+            0.662,
+            0.707
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6435,
+            "sd": 0.0254,
+            "per_seed": [
+              0.6198,
+              0.6404,
+              0.6703
+            ]
+          }
+        }
+      }
+    },
+    "resize0.5+jpeg75+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0334,
+          "sd": 0.0156,
+          "per_seed": [
+            0.0257,
+            0.0514,
+            0.0231
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.012755102040816327,
+            "hi": 0.043701799485861184,
+            "draws": 2000
+          },
+          {
+            "lo": 0.030927835051546393,
+            "hi": 0.07493540051679587,
+            "draws": 2000
+          },
+          {
+            "lo": 0.010282776349614395,
+            "hi": 0.03881371557723161,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0334,
+          "sd": 0.0156,
+          "per_seed": [
+            0.0257,
+            0.0514,
+            0.0231
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.545,
+          "sd": 0.0063,
+          "per_seed": [
+            0.5377,
+            0.5486,
+            0.5488
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5271,
+            "sd": 0.0048,
+            "per_seed": [
+              0.5236,
+              0.5326,
+              0.5252
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.563,
+            "sd": 0.0103,
+            "per_seed": [
+              0.5519,
+              0.5646,
+              0.5723
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0209,
+          "sd": 0.0186,
+          "per_seed": [
+            0.0149,
+            0.0418,
+            0.006
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.0029850746268656717,
+            "hi": 0.029850746268656716,
+            "draws": 2000
+          },
+          {
+            "lo": 0.020895522388059702,
+            "hi": 0.06567164179104477,
+            "draws": 2000
+          },
+          {
+            "lo": 0.0,
+            "hi": 0.014925373134328358,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0196,
+          "sd": 0.0189,
+          "per_seed": [
+            0.0118,
+            0.0412,
+            0.0059
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6454,
+          "sd": 0.0305,
+          "per_seed": [
+            0.6209,
+            0.6356,
+            0.6796
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6274,
+            "sd": 0.0209,
+            "per_seed": [
+              0.6093,
+              0.6228,
+              0.6503
+            ]
+          }
+        }
+      }
+    },
+    "screenshot+grey": {
+      "aiforge-v1": {
+        "n_genuine_untouched": 389,
+        "flagged_untouched": {
+          "mean": 0.0454,
+          "sd": 0.0233,
+          "per_seed": [
+            0.0283,
+            0.072,
+            0.036
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.01288659793814433,
+            "hi": 0.04627249357326478,
+            "draws": 2000
+          },
+          {
+            "lo": 0.04871794871794872,
+            "hi": 0.09794447108340655,
+            "draws": 2000
+          },
+          {
+            "lo": 0.017994858611825194,
+            "hi": 0.05626959144861956,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0454,
+          "sd": 0.0233,
+          "per_seed": [
+            0.0283,
+            0.072,
+            0.036
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.5449,
+          "sd": 0.0084,
+          "per_seed": [
+            0.5373,
+            0.5436,
+            0.554
+          ]
+        },
+        "auc_by_generator": {
+          "gemini-2.5-flash-image": {
+            "mean": 0.5207,
+            "sd": 0.0057,
+            "per_seed": [
+              0.5154,
+              0.5198,
+              0.5267
+            ]
+          },
+          "ideogram-v2": {
+            "mean": 0.5692,
+            "sd": 0.0112,
+            "per_seed": [
+              0.5591,
+              0.5673,
+              0.5812
+            ]
+          }
+        }
+      },
+      "doctwin": {
+        "n_genuine_untouched": 335,
+        "flagged_untouched": {
+          "mean": 0.0338,
+          "sd": 0.0203,
+          "per_seed": [
+            0.0179,
+            0.0567,
+            0.0269
+          ]
+        },
+        "flagged_untouched_ci_per_seed": [
+          {
+            "lo": 0.005970149253731343,
+            "hi": 0.03283582089552239,
+            "draws": 2000
+          },
+          {
+            "lo": 0.03283582089552239,
+            "hi": 0.08358208955223881,
+            "draws": 2000
+          },
+          {
+            "lo": 0.011940298507462687,
+            "hi": 0.04477611940298507,
+            "draws": 2000
+          }
+        ],
+        "flagged_all": {
+          "mean": 0.0327,
+          "sd": 0.0211,
+          "per_seed": [
+            0.0176,
+            0.0569,
+            0.0235
+          ]
+        },
+        "macro_auc": {
+          "mean": 0.6268,
+          "sd": 0.0196,
+          "per_seed": [
+            0.6119,
+            0.6194,
+            0.6489
+          ]
+        },
+        "auc_by_generator": {
+          "flux.2-klein": {
+            "mean": 0.6303,
+            "sd": 0.0186,
+            "per_seed": [
+              0.615,
+              0.625,
+              0.651
+            ]
+          }
+        }
+      }
+    }
+  }
+}

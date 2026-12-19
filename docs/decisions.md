@@ -273,3 +273,23 @@ A small cloud CPU will have 2 to 4 cores. The 2-thread number is the closer guid
 - Weights stay in `data/runs/` (never committed). The config, data counts and the epoch log go to `results/train/{run}.json`.
 - Speed: images and weights use the `channels_last` memory layout. It changes no maths and raised measured training speed from 65 to 82 images per second. An epoch of R0 then takes about 80 s; the first is slower because Windows starts the loader workers.
 - Differences from DocTwin's run, kept on purpose: no DocILE (D9), our cleaned splits (D44, D47), and current timm/torch versions.
+
+## 2026-12-19: R0 results
+
+**D65. R0 (DocTwin-Det's recipe on our data) scored on validation.** Seeds 0-2, all 20 conditions, commit `38442e0`, clean tree. Summary: `results/r0_val_damage.json` (`python -m docedit.summarize damage --model r0`); DocTwin-Det for comparison: `results/doctwin-det_val_damage.json`. Means over seeds.
+
+**R0 had about a fifth of DocTwin-Det's training data.** DocTwin's training table (`train/v2/train.json`) has 12,579 pages, 9,775 of them DocILE (78%). DocILE forgeries are 15,442 of its 19,436. We have no DocILE pixels (D9), and the shared-page check dropped 289 more DocTwin pages (937 images). R0 trained on 5,467 images, 3,211 of them forgeries. This was allowed for in CLAUDE.md ("Everything must work without it"), but its size was not stated before.
+
+Main score (D64 plan): Ideogram AUC, mean over 20 conditions, per seed:
+- DocTwin-Det: 0.5705, 0.5755, 0.5744 (mean 0.574).
+- R0: 0.5876, 0.5851, 0.5910 (mean 0.588).
+
+By condition, on AIForge-Doc v1 (fair to both: neither model saw Gemini or Ideogram):
+- **Clean: R0 is worse.** Ideogram AUC 0.619 vs 0.675; genuine pages flagged 13.2% vs 10.4%.
+- **Compressed and greyscale: R0 is a little better.** Ideogram on grey 0.585 vs 0.543; jpeg50 0.596 vs 0.567.
+- **False alarms are worse everywhere.** Highest after damage: 17.3% (webp80) vs 9.9%.
+- The DocTwin val column favours DocTwin-Det, which trained on 492 of those images (D61), so it is not used to compare.
+
+Reading, kept as hypotheses until a run tests them: the clean drop and the extra false alarms fit having a fifth of the data. Why R0 depends less on colour is not known.
+
+*Consequence:* R0, not DocTwin-Det, is the baseline that R1-R3 are compared with, because they share its data. DocTwin-Det stays as a reference row.
