@@ -6,7 +6,8 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
-- **Week 2.** R0 (baseline retrain) is done and scored (D65). Next: R1 (+ Gemini) and a first FLUX redraw test.
+- **Week 2.** R0 done (D65). **R1 (+ Gemini) is running**: about 2.5 h training, then about 1 h 45 min scoring.
+- FLUX.2-klein-4B works but the first redraw failed (wrong text, flat background). Redraws need an OCR check (D66).
 - **Waiting on you:** which FLUX.2-klein to download for redrawn fields (see "Open decisions").
 - Last updated: 2026-12-18, evening.
 
@@ -25,9 +26,9 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | — | Confirm targets | Done |
 | Week 2 | Train a stronger detector | **In progress** |
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
-| R1 | + Gemini forgeries | Waiting |
+| R1 | + Gemini forgeries | **Running** |
 | R2 | + random damage in training | Waiting |
-| R3 | + redrawn fields | Needs a FLUX download |
+| R3 | + redrawn fields | FLUX works; needs an OCR check first |
 | R4 | Combine what helps | Waiting |
 
 ## Motivation
@@ -119,9 +120,6 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 
 ## Open decisions
 
-- **FLUX.2-klein for redrawn fields (R3).** DocTwin made its edits with the 9B model. Options:
-  - 4B: Apache 2.0, no login, fits our 16 GB GPU, about 16-24 GB download.
-  - 9B: non-commercial licence, login needed, needs about 29 GB of GPU memory, so it does not fit without tricks.
 
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.

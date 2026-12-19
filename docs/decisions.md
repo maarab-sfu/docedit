@@ -293,3 +293,13 @@ By condition, on AIForge-Doc v1 (fair to both: neither model saw Gemini or Ideog
 Reading, kept as hypotheses until a run tests them: the clean drop and the extra false alarms fit having a fifth of the data. Why R0 depends less on colour is not known.
 
 *Consequence:* R0, not DocTwin-Det, is the baseline that R1-R3 are compared with, because they share its data. DocTwin-Det stays as a reference row.
+
+**D66. R1 adds Gemini; genuine pages follow their edits' generator.** Config: `configs/r1_gemini.json`. R1 trains on R0's data plus AIForge-Doc v1's Gemini forgeries and their genuine pages: 9,801 images instead of 5,467.
+- `select_rows` now keeps a genuine page only if one of its edited copies comes from a listed generator. Before this, R1's epoch choice would also have used the 241 genuine v1 validation pages whose only edits are Ideogram. Now Ideogram, forgeries and twins alike, is never seen during a run. R0's rows are unchanged by this (5,467 train, 1,234 select-val), so R0 stays valid.
+- **R1 changes two things at once:** a new generator and 79% more training images (67% more forgeries). We cannot add the same amount of FLUX data as a control, because all our FLUX pages are already used (D65). R1's result is reported with this caveat.
+
+**FLUX.2-klein-4B test, one field (2026-12-19).** Weights: `data/raw/generators/FLUX.2-klein-4B`, revision `e7b7dc2`, Apache 2.0, ungated; separate venv `.venv-gen` (torch 2.11, diffusers 0.43). Code: DocTwin's own `render_page` (`third_party/`, never committed), with the new value set to the old one, DocTwin's defaults (`tight-upscale`, 4 steps, guidance 1.0). One DocTwin validation page, field "33-869 A":
+- Nothing outside the box changed. Inside, 7,217 of 7,232 pixels changed.
+- **The redraw failed:** the text came out as "333-69", and the box lost its paper texture, which is a visible clue.
+- GPU memory reached 16.0 GB, the size of the card. Generation used about 17 s per field.
+*Consequence:* the 200 redrawn fields need DocTwin's OCR read-back check with retries, as DocTwin used, and model offload to fit memory. They are designed after R1.

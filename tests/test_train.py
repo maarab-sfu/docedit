@@ -44,14 +44,15 @@ def _manifest(root):
     return root / "m.parquet"
 
 
-def test_select_rows_keeps_genuine_pages_and_listed_generators():
+def test_select_rows_keeps_only_genuine_pages_of_the_listed_generators():
     df = pd.DataFrame({
-        "dataset": ["a", "a", "a", "b"],
-        "label": ["genuine", "edited", "edited", "genuine"],
-        "generator": [None, "g1", "g2", None],
+        "dataset": ["a", "a", "a", "a", "b"],
+        "page_id": ["p1", "p1", "p2", "p2", "q1"],
+        "label": ["genuine", "edited", "genuine", "edited", "genuine"],
+        "generator": [None, "g1", None, "g2", None],
     })  # fmt: skip
-    assert len(T.select_rows(df, {"a": ["g1"]})) == 2
-    assert len(T.select_rows(df, {"a": ["*"]})) == 3
+    assert T.select_rows(df, {"a": ["g1"]})["page_id"].tolist() == ["p1", "p1"]
+    assert len(T.select_rows(df, {"a": ["*"]})) == 4
     with pytest.raises(ValueError, match="no rows"):
         T.select_rows(df, {"c": ["*"]})
 

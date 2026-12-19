@@ -1,0 +1,6 @@
+{
+  "name": "r1",
+  "note": "R1: R0 plus AIForge-Doc v1 Gemini forgeries and their genuine pages. Epoch chosen on FLUX and Gemini validation pages; Ideogram never used. D66.",
+  "train": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "select_val": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]}
+}

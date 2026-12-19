@@ -81,13 +81,19 @@ class Config:
 
 
 def select_rows(rows: pd.DataFrame, spec: dict[str, list[str]]) -> pd.DataFrame:
-    """Edited rows of the listed generators and genuine rows of the listed datasets."""
+    """Edited rows of the listed generators, and the genuine pages they were made from.
+
+    A genuine page is kept only if one of its edited copies comes from a listed
+    generator, so the genuine twins of a held-out generator are never used (D66).
+    """
+    edited = rows["label"] == "edited"
     keep = np.zeros(len(rows), dtype=bool)
     for ds, gens in spec.items():
-        in_ds = (rows["dataset"] == ds).to_numpy()
-        genuine = (rows["label"] == "genuine").to_numpy()
-        gen_ok = np.ones(len(rows), bool) if "*" in gens else rows["generator"].isin(gens)
-        keep |= in_ds & (genuine | np.asarray(gen_ok))
+        in_ds = rows["dataset"] == ds
+        gen_ok = edited if "*" in gens else edited & rows["generator"].isin(gens)
+        pages = set(rows.loc[in_ds & gen_ok, "page_id"])
+        genuine = in_ds & ~edited & rows["page_id"].isin(pages)
+        keep |= np.asarray(in_ds & gen_ok) | np.asarray(genuine)
     out = rows[keep].reset_index(drop=True)
     if out.empty:
         raise ValueError(f"no rows match {spec}")
