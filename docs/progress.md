@@ -64,6 +64,8 @@ DocTwin-Det, published weights, mean of 3 seeds.
 | AUC, held-out generator | 0.695 | 0.665 |
 | Genuine pages flagged | 7.7% | 6.8% |
 
+Not a gain: this is the paper's own model on a smaller test set. Without DocILE we lose 468 of the paper's 2,192 held-out forgeries (21%). The two columns differ in data, not in model. The rule 4 check uses only per-corpus scores that exclude DocILE, and those match within 0.05 points.
+
 **Validation, AIForge-Doc v1, generators it never saw** (`doctwin-det_val_damage.json`)
 
 | Condition | AUC | Genuine pages flagged |
