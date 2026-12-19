@@ -313,3 +313,10 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
   - "Same" is not always the same text. The plan's value comes from DocTwin's OCR: for a field that reads "123,000" the plan says "123,00", and the "same" render drops a zero.
   - The 0.85 OCR ratio lets one-character errors pass ("dispersivo" rendered as "dspersivo").
 - The texture-ratio statistic in the plan did not work (originals score 6.2, the same as renders): it measures text edges, not paper grain. It is dropped.
+
+**D68. Redraw plan approved (2026-12-19), with exact text matching.** Plan: `docs/redraw_plan.md`.
+- **Field selection:** a field is used only if Tesseract reads the original *exactly* as the plan's value (after DocTwin's whitespace and case normalisation). This replaces the 0.85 ratio. It removes fields where DocTwin's OCR misread the original, so a "same" render really keeps the text (D67: "123,000" planned as "123,00"). Kept: 200 of the first 252 validation pages, 500 of the first 669 training pages, in hash order.
+- **Test renders (validation) must read back exactly.** Otherwise they are retried, up to DocTwin's 3 retries, then dropped. Training renders keep DocTwin's 0.85 ratio: in DocTwin's ablation, training without its OCR check did not hurt (held-out 0.687 against 0.665).
+- **Manifest:** `python -m docedit.data.redraws` builds `data/manifests/redraws.parquet` from the render logs. Renders are `doctwin` rows with generator `flux.2-klein-4b-same` or `flux.2-klein-4b-changed`, paired with the page's untouched genuine image. Validation pages also carry DocTwin's own F2 forgery of the same field as a reference cell. Test pages are refused. `splits.parquet` and the test lock are not touched.
+- **Training:** a config can list `extra_manifests`. Their rows join `splits.parquet` by split, and a twin shared by both is kept once. R3 (`configs/r3_redraw_same.json`) and its control R3c (`configs/r3c_redraw_changed.json`) choose epochs on R0's validation pages, so the 200 validation redraws are never seen during a run.
+- The renderer stays in `private/` (git-ignored). The repo has only the manifest builder, which makes no images.

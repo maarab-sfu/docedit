@@ -82,3 +82,13 @@ def test_train_runs_end_to_end_and_the_checkpoint_scores(tmp_path):
     det = DocTwinDet(tmp_path / "runs/tiny-s0/best.pth", device="cpu")
     assert det.name == "tiny-s0"
     assert det.img_size == 64
+
+
+def test_split_rows_joins_extra_manifests_and_keeps_shared_twins_once(tmp_path):
+    main = _manifest(tmp_path)
+    df = pd.read_parquet(main)
+    extra = tmp_path / "extra.parquet"
+    write_manifest(df[df["split"] == "val"].reset_index(drop=True), extra)
+    rows = T.split_rows(main, "val", [str(extra)])
+    assert len(rows) == (df["split"] == "val").sum()
+    assert T.split_rows(main, "train", [str(extra)])["split"].eq("train").all()

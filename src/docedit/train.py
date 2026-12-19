@@ -69,6 +69,8 @@ class Config:
     workers: int = 8
     note: str = ""
     extra: dict = field(default_factory=dict)
+    # More manifests whose train/val rows join splits.parquet (e.g. redraws, D68)
+    extra_manifests: list[str] = field(default_factory=list)
 
     @classmethod
     def load(cls, path: Path) -> Config:
@@ -98,6 +100,20 @@ def select_rows(rows: pd.DataFrame, spec: dict[str, list[str]]) -> pd.DataFrame:
     if out.empty:
         raise ValueError(f"no rows match {spec}")
     return out
+
+
+def split_rows(manifest: Path, split: str, extra: list[str]) -> pd.DataFrame:
+    """One split of the main manifest plus the same split of any extra manifests.
+
+    A row in several manifests (a genuine twin) is kept once; the same image_id
+    must then describe the same file.
+    """
+    parts = [load_split(manifest, split)] + [load_split(m, split) for m in extra]
+    rows = pd.concat(parts, ignore_index=True)
+    dup = rows[rows["image_id"].duplicated(keep=False)]
+    if dup.groupby("image_id")["sha256"].nunique().gt(1).any():
+        raise ValueError("an image_id differs between manifests")
+    return rows.drop_duplicates("image_id").reset_index(drop=True)
 
 
 def box_mask(boxes, width: int, height: int, size: int) -> np.ndarray:
@@ -241,8 +257,8 @@ def train(
     out = Path(runs) / run_name
     out.mkdir(parents=True, exist_ok=True)
 
-    tr_rows = select_rows(load_split(manifest, "train"), cfg.train)
-    va_rows = select_rows(load_split(manifest, "val"), cfg.select_val)
+    tr_rows = select_rows(split_rows(manifest, "train", cfg.extra_manifests), cfg.train)
+    va_rows = select_rows(split_rows(manifest, "val", cfg.extra_manifests), cfg.select_val)
     tr = CachedPages(tr_rows, cfg, train=True, root=cache_root)
     va = CachedPages(va_rows, cfg, train=False, root=cache_root)
     gen = torch.Generator().manual_seed(seed)
@@ -340,6 +356,7 @@ def train(
             "gpu": torch.cuda.get_device_name() if device != "cpu" else None,
         },
         "manifest": Path(manifest).as_posix(),
+        "extra_manifests": cfg.extra_manifests,
         "train_rows": _counts(tr_rows),
         "select_val_rows": _counts(va_rows),
         "best": best,

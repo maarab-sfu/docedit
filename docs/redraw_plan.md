@@ -1,6 +1,6 @@
 # Redrawn fields: plan
 
-Status: proposed 2026-12-19, waiting for OK. Covers two week 2 items: "Redraw about 200 fields with their original value, then test whether the model flags them" and "Try such redrawn fields as a separate training signal, using different pages from the 200".
+Status: approved 2026-12-19 (D68), with exact text matching for field selection and for the validation renders. Covers two week 2 items: "Redraw about 200 fields with their original value, then test whether the model flags them" and "Try such redrawn fields as a separate training signal, using different pages from the 200".
 
 ## Question
 

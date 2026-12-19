@@ -1,0 +1,7 @@
+{
+  "name": "r3c",
+  "note": "R3c: control for R3. R0 plus FLUX.2-klein-4B renders of the same training fields with DocTwin's planned NEW text. Epoch chosen on R0's validation pages; the 200 validation redraws are never used in a run. D68.",
+  "train": {"doctwin": ["flux.2-klein", "flux.2-klein-4b-changed"]},
+  "select_val": {"doctwin": ["flux.2-klein"]},
+  "extra_manifests": ["data/manifests/redraws.parquet"]
+}
