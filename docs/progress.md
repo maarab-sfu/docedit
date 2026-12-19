@@ -6,8 +6,9 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
-- **Waiting on you:** OK for the week 2 plan (below).
-- Last updated: 2026-12-18.
+- **Week 2 started.** R0 (baseline retrain) is training: 3 seeds, then scoring on validation. About 4 hours.
+- **Waiting on you:** which FLUX.2-klein to download for redrawn fields (see "Open decisions").
+- Last updated: 2026-12-18, evening.
 
 ## Steps so far
 
@@ -22,7 +23,12 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | G | TruFor wrapper | Done |
 | H | Rule 4 check, then baselines on validation (damage, CPU time) | Done |
 | — | Confirm targets | Done |
-| Week 2 | Train a stronger detector | **Plan waiting for OK** |
+| Week 2 | Train a stronger detector | **In progress** |
+| R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | **Running** |
+| R1 | + Gemini forgeries | Waiting |
+| R2 | + random damage in training | Waiting |
+| R3 | + redrawn fields | Needs a FLUX download |
+| R4 | Combine what helps | Waiting |
 
 ## Motivation
 
@@ -90,9 +96,18 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 
 ## What we are trying now
 
-Week 2 plan, waiting for OK. Details in the chat.
+**Week 2: a stronger detector.** Each change is run alone against a baseline, 3 seeds each.
+
+- **How runs are compared:** AUC on Ideogram (v1), the generator kept out of training, averaged over all 20 damage conditions.
+- **How epochs are chosen:** on validation pages of the training generators only. Ideogram is never seen during a run (D64).
+- **R0 recipe:** DocTwin-Det's exact settings, read from its released checkpoint. So any change in R0 comes from the data alone (D64).
+- Training speed: about 75 s per epoch, about 45 minutes per seed.
 
 ## Open decisions
+
+- **FLUX.2-klein for redrawn fields (R3).** DocTwin made its edits with the 9B model. Options:
+  - 4B: Apache 2.0, no login, fits our 16 GB GPU, about 16-24 GB download.
+  - 9B: non-commercial licence, login needed, needs about 29 GB of GPU memory, so it does not fit without tricks.
 
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.
