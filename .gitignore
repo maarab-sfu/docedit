@@ -29,3 +29,6 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Private tools: never published (CLAUDE.md: no tool that makes forged documents)
+/private/
