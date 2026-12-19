@@ -271,4 +271,5 @@ A small cloud CPU will have 2 to 4 cores. The 2-thread number is the closer guid
 - **Pages are read from 512 px copies** (`docedit.data.cache`, `data/cache/sq512/`, keyed by SHA-256). They are made the way DocTwin made `train/v2_512`, and are identical to what `evaluate.py` feeds the model: checked on 5 validation pages, difference 0.0. Only train and val rows can be cached.
 - 1,305 genuine images have identical bytes in DocTwin and v1 (the same source page). Each such pair sits in one split (D47), so nothing leaks. When both datasets are trained on (R1), these pages count twice.
 - Weights stay in `data/runs/` (never committed). The config, data counts and the epoch log go to `results/train/{run}.json`.
+- Speed: images and weights use the `channels_last` memory layout. It changes no maths and raised measured training speed from 65 to 82 images per second. An epoch of R0 then takes about 80 s; the first is slower because Windows starts the loader workers.
 - Differences from DocTwin's run, kept on purpose: no DocILE (D9), our cleaned splits (D44, D47), and current timm/torch versions.

@@ -171,7 +171,7 @@ def val_auc(model: nn.Module, loader: DataLoader, device: str, amp) -> tuple[flo
     ys, ps, dices = [], [], []
     for x, m, y in loader:
         with torch.autocast("cuda", dtype=amp, enabled=amp is not None and device != "cpu"):
-            c, s = model(x.to(device))
+            c, s = model(x.to(device).contiguous(memory_format=torch.channels_last))
         ps.append(torch.sigmoid(c.float()).cpu())
         ys.append(y)
         fake = y > 0.5
@@ -248,7 +248,10 @@ def train(
     va_loader = DataLoader(va, batch_size=cfg.batch_size, shuffle=False, **kw)
     print(f"[{run_name}] train {len(tr)} images, select-val {len(va)} images, device {device}")
 
-    model = DocTwinJoint(cfg.backbone, pretrained=cfg.pretrained).to(device)
+    # channels_last: same maths, about 25% faster for EfficientNet in bf16 (D64)
+    model = DocTwinJoint(cfg.backbone, pretrained=cfg.pretrained).to(
+        device, memory_format=torch.channels_last
+    )
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=cfg.epochs)
     amp = {"bf16": torch.bfloat16, "fp16": torch.float16}.get(cfg.amp)
@@ -277,6 +280,7 @@ def train(
         t0, losses, parts = time.time(), [], []
         for x, m, y in tr_loader:
             x, m, y = x.to(device, non_blocking=True), m.to(device), y.to(device)
+            x = x.contiguous(memory_format=torch.channels_last)
             opt.zero_grad(set_to_none=True)
             with torch.autocast("cuda", dtype=amp, enabled=use_amp):
                 c, s = model(x)
