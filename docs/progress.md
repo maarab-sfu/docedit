@@ -6,8 +6,8 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
-- **Week 2.** R0 done (D65). **R1 (+ Gemini) is running**: about 2.5 h training, then about 1 h 45 min scoring.
-- FLUX.2-klein-4B works but the first redraw failed (wrong text, flat background). Redraws need an OCR check (D66).
+- **Week 2.** R0 done (D65). **R1 (+ Gemini) is running**: seed 0 trained; seeds 1 and 2 about 2.5 h, then about 1 h 45 min scoring.
+- Redraw timing test done (D67): 0.7 s per render, 40 of 40 pass DocTwin's checks. Some renders have visible flaws; a stricter field rule is proposed.
 - **Waiting on you:** which FLUX.2-klein to download for redrawn fields (see "Open decisions").
 - Last updated: 2026-12-18, evening.
 
@@ -28,7 +28,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | **Running** |
 | R2 | + random damage in training | Waiting |
-| R3 | + redrawn fields | FLUX works; needs an OCR check first |
+| R3 | + redrawn fields | Timing test done (D67); plan in `redraw_plan.md` |
 | R4 | Combine what helps | Waiting |
 
 ## Motivation
