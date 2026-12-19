@@ -6,7 +6,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
-- **Week 2 started.** R0 (baseline retrain) is training: 3 seeds, then scoring on validation. About 4 hours.
+- **Week 2 started.** R0 training is done (3 seeds). **Paused** before scoring, at your request. Scoring on validation takes about 1 h 45 min.
 - **Waiting on you:** which FLUX.2-klein to download for redrawn fields (see "Open decisions").
 - Last updated: 2026-12-18, evening.
 
@@ -24,7 +24,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | H | Rule 4 check, then baselines on validation (damage, CPU time) | Done |
 | — | Confirm targets | Done |
 | Week 2 | Train a stronger detector | **In progress** |
-| R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | **Running** |
+| R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Trained; scoring paused |
 | R1 | + Gemini forgeries | Waiting |
 | R2 | + random damage in training | Waiting |
 | R3 | + redrawn fields | Needs a FLUX download |
@@ -104,6 +104,14 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 - **How epochs are chosen:** on validation pages of the training generators only. Ideogram is never seen during a run (D64).
 - **R0 recipe:** DocTwin-Det's exact settings, read from its released checkpoint. So any change in R0 comes from the data alone (D64).
 - Training speed: about 75 s per epoch, about 45 minutes per seed.
+
+## How to resume
+
+Score the three R0 seeds on validation (about 35 min each):
+
+```
+for s in 0 1 2; do .venv/Scripts/python.exe -m docedit.evaluate --model doctwin-det --ckpt data/runs/r0-s$s/best.pth --split val --damage eval --workers 8; done
+```
 
 ## Open decisions
 
