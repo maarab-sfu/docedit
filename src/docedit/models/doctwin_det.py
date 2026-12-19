@@ -126,11 +126,13 @@ class DocTwinDet:
             "seed": args.get("seed"),
             "trained_on": args.get("data_root"),
         }
-        self.name = f"doctwin-det-s{args.get('seed', 'x')}"
+        # Our own runs (docedit.train) carry their config name; released weights do not.
+        self.run = args.get("docedit_run")
+        self.name = f"{self.run or 'doctwin-det'}-s{args.get('seed', 'x')}"
 
     def describe(self) -> dict:
         return {
-            "model": "DocTwin-Det (released weights)",
+            "model": f"docedit run {self.run}" if self.run else "DocTwin-Det (released weights)",
             "ckpt": self.ckpt.as_posix(),
             "ckpt_sha256": _sha256(self.ckpt),
             "preprocessing": f"squash to {self.img_size}x{self.img_size}, PIL bilinear, ImageNet",

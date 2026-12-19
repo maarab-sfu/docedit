@@ -1,0 +1,6 @@
+{
+  "name": "r0",
+  "note": "R0: DocTwin-Det's recipe on our cleaned DocTwin-Train (FLUX.2-klein only). Epoch chosen on DocTwin val pages (FLUX). D64.",
+  "train": {"doctwin": ["flux.2-klein"]},
+  "select_val": {"doctwin": ["flux.2-klein"]}
+}

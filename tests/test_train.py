@@ -1,0 +1,83 @@
+import json
+
+import pandas as pd
+import pytest
+
+from docedit import train as T
+from docedit.data.cache import build_cache, cache_path
+from docedit.data.manifest import (
+    EditScope,
+    Label,
+    ManifestRow,
+    Split,
+    describe_image,
+    to_frame,
+    write_manifest,
+)
+from docedit.models.doctwin_det import DocTwinDet
+from synthetic import edit_field, receipt, total_box
+
+
+def _manifest(root):
+    """3 train and 3 val pages: a genuine receipt and a copy with an edited total."""
+    (root / "imgs").mkdir()
+    rows = []
+    for split, off in ((Split.TRAIN, 0), (Split.VAL, 10)):
+        for i in range(3):
+            page = f"t:{split.value}:{i}"
+            g = receipt(off + i, off + i)
+            e = edit_field(g, total_box(g), "88888.88")
+            for img, label in ((g, Label.GENUINE), (e, Label.EDITED)):
+                rel = f"imgs/{page.replace(':', '_')}_{label}.png"
+                img.save(root / rel)
+                ed = label is Label.EDITED
+                rows.append(ManifestRow(
+                    image_id=f"{page}:{label}", page_id=page, dataset="t",
+                    dataset_version="1", source_corpus="CORD",
+                    generator="g1" if ed else None,
+                    edit_scope=EditScope.SINGLE_FIELD_SPLICE if ed else None,
+                    twin_id=f"{page}:genuine" if ed else None, label=label, path=rel,
+                    boxes=(total_box(g),) if ed else (), split=split, licence="test-only",
+                    **describe_image(root, rel),
+                ))  # fmt: skip
+    write_manifest(to_frame(rows), root / "m.parquet")
+    return root / "m.parquet"
+
+
+def test_select_rows_keeps_genuine_pages_and_listed_generators():
+    df = pd.DataFrame({
+        "dataset": ["a", "a", "a", "b"],
+        "label": ["genuine", "edited", "edited", "genuine"],
+        "generator": [None, "g1", "g2", None],
+    })  # fmt: skip
+    assert len(T.select_rows(df, {"a": ["g1"]})) == 2
+    assert len(T.select_rows(df, {"a": ["*"]})) == 3
+    with pytest.raises(ValueError, match="no rows"):
+        T.select_rows(df, {"c": ["*"]})
+
+
+def test_box_mask_uses_exclusive_ends_and_squashes():
+    m = T.box_mask([(0, 0, 50, 100)], 100, 100, 10)
+    assert m[:, :5].all()
+    assert not m[:, 5:].any()
+
+
+def test_train_runs_end_to_end_and_the_checkpoint_scores(tmp_path):
+    manifest = _manifest(tmp_path)
+    rows = pd.read_parquet(manifest)
+    build_cache(rows, tmp_path, size=64, root=tmp_path / "cache", workers=1)
+    assert cache_path(tmp_path / "cache", 64, rows.sha256[0]).exists()
+
+    cfg = T.Config(name="tiny", train={"t": ["g1"]}, select_val={"t": ["g1"]},
+                   pretrained=False, img_size=64, batch_size=4, epochs=2, patience=0,
+                   workers=0, amp="none")  # fmt: skip
+    rep = T.train(cfg, 0, manifest, tmp_path / "runs", tmp_path / "results",
+                  tmp_path / "cache", device="cpu")  # fmt: skip
+    assert rep["epochs_run"] == 2
+    assert rep["train_rows"]["images"] == 6
+    saved = json.loads((tmp_path / "results/train/tiny-s0.json").read_text())
+    assert saved["best"]["epoch"] in (0, 1)
+
+    det = DocTwinDet(tmp_path / "runs/tiny-s0/best.pth", device="cpu")
+    assert det.name == "tiny-s0"
+    assert det.img_size == 64

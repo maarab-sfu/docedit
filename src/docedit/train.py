@@ -1,0 +1,365 @@
+"""Train a joint detector from one config file (D64).
+
+    python -m docedit.train --config configs/r0_baseline.json --seed 0
+
+The recipe copies DocTwin-Det's (``third_party/DocTwin/train/train.py``,
+Apache-2.0, and the ``args`` stored in its released checkpoint):
+EfficientNet-B0 with ImageNet weights, a joint head (image logit + edit map),
+squash to 512 px, horizontal flip 0.5 and vertical flip 0.1, loss
+``cls_w * BCE + seg_w * (BCE + Dice)`` with the map term on edited pages only,
+AdamW, cosine schedule over ``epochs``, bf16, and early stopping on validation
+AUC. Pages come from the 512 px cache (``docedit.data.cache``).
+
+The epoch is chosen on validation pages of the *training* generators only
+(``select_val``). The held-out generator (rule 2) is never seen here; it only
+compares finished runs, through ``evaluate.py``.
+
+Weights go to ``data/runs/{name}-s{seed}/`` (never committed). The config,
+the epoch log and the data counts go to ``results/train/{name}-s{seed}.json``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import subprocess
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+from PIL import Image, ImageDraw
+from sklearn.metrics import roc_auc_score
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+
+from docedit.data.cache import CACHE_ROOT, cache_path
+from docedit.data.manifest import manifest_digest, parse_boxes
+from docedit.data.splits import load_split
+from docedit.models.doctwin_det import IMAGENET_MEAN, IMAGENET_STD, DocTwinJoint
+
+
+@dataclass
+class Config:
+    name: str
+    # {dataset: [generators]}: edited rows of these generators, plus the
+    # genuine rows of these datasets. "*" means every generator of the dataset.
+    train: dict[str, list[str]]
+    select_val: dict[str, list[str]]
+    backbone: str = "efficientnet_b0"
+    pretrained: bool = True
+    img_size: int = 512
+    batch_size: int = 16
+    lr: float = 1e-4
+    weight_decay: float = 1e-4
+    epochs: int = 40
+    patience: int = 10
+    min_delta: float = 1e-4
+    cls_w: float = 1.0
+    seg_w: float = 2.0
+    seg_on_fakes_only: bool = True
+    amp: str = "bf16"
+    hflip: float = 0.5
+    vflip: float = 0.1
+    workers: int = 8
+    note: str = ""
+    extra: dict = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path: Path) -> Config:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        known = {f for f in cls.__dataclass_fields__}
+        unknown = set(raw) - known
+        if unknown:
+            raise ValueError(f"{path}: unknown keys {sorted(unknown)}")
+        return cls(**raw)
+
+
+def select_rows(rows: pd.DataFrame, spec: dict[str, list[str]]) -> pd.DataFrame:
+    """Edited rows of the listed generators and genuine rows of the listed datasets."""
+    keep = np.zeros(len(rows), dtype=bool)
+    for ds, gens in spec.items():
+        in_ds = (rows["dataset"] == ds).to_numpy()
+        genuine = (rows["label"] == "genuine").to_numpy()
+        gen_ok = np.ones(len(rows), bool) if "*" in gens else rows["generator"].isin(gens)
+        keep |= in_ds & (genuine | np.asarray(gen_ok))
+    out = rows[keep].reset_index(drop=True)
+    if out.empty:
+        raise ValueError(f"no rows match {spec}")
+    return out
+
+
+def box_mask(boxes, width: int, height: int, size: int) -> np.ndarray:
+    """Box mask drawn at full size, then squashed with nearest, as DocTwin does."""
+    m = Image.new("L", (width, height), 0)
+    d = ImageDraw.Draw(m)
+    for x0, y0, x1, y1 in boxes:
+        d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=255)  # x1, y1 exclusive
+    return np.asarray(m.resize((size, size), Image.NEAREST)) > 127
+
+
+class CachedPages(Dataset):
+    """(image, mask, label) from the squashed cache."""
+
+    def __init__(self, rows: pd.DataFrame, cfg: Config, train: bool, root: Path = CACHE_ROOT):
+        self.items = [
+            (
+                str(cache_path(root, cfg.img_size, r.sha256)),
+                parse_boxes(r.boxes),
+                int(r.width),
+                int(r.height),
+                float(r.label == "edited"),
+            )
+            for r in rows.itertuples()
+        ]
+        self.size, self.train = cfg.img_size, train
+        self.hflip, self.vflip = cfg.hflip, cfg.vflip
+        self.mean = np.asarray(IMAGENET_MEAN, np.float32)[:, None, None]
+        self.std = np.asarray(IMAGENET_STD, np.float32)[:, None, None]
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def __getitem__(self, i: int):
+        path, boxes, w, h, label = self.items[i]
+        with Image.open(path) as im:
+            img = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+        if img.shape[:2] != (self.size, self.size):
+            raise ValueError(f"{path} is {img.shape}, not {self.size} px")
+        mask = box_mask(boxes, w, h, self.size) if boxes else np.zeros((self.size,) * 2, bool)
+        if self.train:
+            if random.random() < self.hflip:
+                img, mask = img[:, ::-1], mask[:, ::-1]
+            if random.random() < self.vflip:
+                img, mask = img[::-1], mask[::-1]
+        x = (img.transpose(2, 0, 1) - self.mean) / self.std
+        return (
+            torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)),
+            torch.from_numpy(np.ascontiguousarray(mask, dtype=np.float32))[None],
+            torch.tensor(label),
+        )
+
+
+def dice_loss(logits: torch.Tensor, target: torch.Tensor, eps: float = 1.0) -> torch.Tensor:
+    prob = torch.sigmoid(logits.float()).flatten(1)
+    t = target.flatten(1).float()
+    inter = (prob * t).sum(1)
+    return 1 - ((2 * inter + eps) / (prob.sum(1) + t.sum(1) + eps)).mean()
+
+
+def joint_loss(cls_logit, seg_logit, labels, masks, cfg: Config):
+    """DocTwin's JointLoss: cls_w * BCE + seg_w * (BCE + Dice), map on edited pages only."""
+    l_cls = F.binary_cross_entropy_with_logits(cls_logit.float(), labels)
+    keep = labels > 0.5 if cfg.seg_on_fakes_only else torch.ones_like(labels, dtype=torch.bool)
+    if keep.any():
+        s, m = seg_logit[keep].float(), masks[keep]
+        l_seg = F.binary_cross_entropy_with_logits(s, m) + dice_loss(s, m)
+    else:
+        l_seg = seg_logit.sum() * 0.0
+    return cfg.cls_w * l_cls + cfg.seg_w * l_seg, l_cls.detach(), l_seg.detach()
+
+
+@torch.no_grad()
+def val_auc(model: nn.Module, loader: DataLoader, device: str, amp) -> tuple[float, float]:
+    """Image-level AUC (DocTwin's selection metric) and mean soft Dice on edited pages."""
+    model.eval()
+    ys, ps, dices = [], [], []
+    for x, m, y in loader:
+        with torch.autocast("cuda", dtype=amp, enabled=amp is not None and device != "cpu"):
+            c, s = model(x.to(device))
+        ps.append(torch.sigmoid(c.float()).cpu())
+        ys.append(y)
+        fake = y > 0.5
+        if fake.any():
+            p = torch.sigmoid(s.float()[fake.to(device)]).flatten(1)
+            t = m[fake].to(device).flatten(1)
+            dices.append(((2 * (p * t).sum(1) + 1) / (p.sum(1) + t.sum(1) + 1)).cpu())
+    y, p = torch.cat(ys).numpy(), torch.cat(ps).numpy()
+    if not np.isfinite(p).all():
+        return float("nan"), float("nan")
+    dice = float(torch.cat(dices).mean()) if dices else float("nan")
+    return float(roc_auc_score(y, p)), dice
+
+
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def _worker_seed(worker_id: int) -> None:
+    s = torch.initial_seed() % 2**32
+    random.seed(s)
+
+
+def _git() -> dict:
+    def run(*a: str) -> str:
+        return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+
+    return {
+        "commit": run("rev-parse", "HEAD"),
+        "dirty": bool(run("status", "--porcelain", "--", ".", ":(exclude)results")),
+    }
+
+
+def _counts(rows: pd.DataFrame) -> dict:
+    g = rows.assign(generator=rows["generator"].fillna("genuine"))
+    by = g.groupby(["dataset", "generator"]).size()
+    return {
+        "images": len(rows),
+        "pages": int(rows["page_id"].nunique()),
+        "by_dataset_generator": {f"{d}/{k}": int(v) for (d, k), v in by.items()},
+        "digest": manifest_digest(rows),
+    }
+
+
+def train(
+    cfg: Config,
+    seed: int,
+    manifest: Path,
+    runs: Path = Path("data/runs"),
+    results: Path = Path("results"),
+    cache_root: Path = CACHE_ROOT,
+    device: str | None = None,
+    resume: bool = False,
+) -> dict:
+    git = _git()  # read before anything is written
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    set_seed(seed)
+    run_name = f"{cfg.name}-s{seed}"
+    out = Path(runs) / run_name
+    out.mkdir(parents=True, exist_ok=True)
+
+    tr_rows = select_rows(load_split(manifest, "train"), cfg.train)
+    va_rows = select_rows(load_split(manifest, "val"), cfg.select_val)
+    tr = CachedPages(tr_rows, cfg, train=True, root=cache_root)
+    va = CachedPages(va_rows, cfg, train=False, root=cache_root)
+    gen = torch.Generator().manual_seed(seed)
+    kw = dict(num_workers=cfg.workers, pin_memory=device != "cpu",
+              persistent_workers=cfg.workers > 0, worker_init_fn=_worker_seed)  # fmt: skip
+    tr_loader = DataLoader(
+        tr, batch_size=cfg.batch_size, shuffle=True, drop_last=True, generator=gen, **kw
+    )
+    va_loader = DataLoader(va, batch_size=cfg.batch_size, shuffle=False, **kw)
+    print(f"[{run_name}] train {len(tr)} images, select-val {len(va)} images, device {device}")
+
+    model = DocTwinJoint(cfg.backbone, pretrained=cfg.pretrained).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=cfg.epochs)
+    amp = {"bf16": torch.bfloat16, "fp16": torch.float16}.get(cfg.amp)
+    use_amp = amp is not None and device != "cpu"
+
+    ckpt_args = {
+        "head": "joint", "resize_mode": "squash", "backbone": cfg.backbone,
+        "img_size": cfg.img_size, "seed": seed, "data_root": "docedit cache",
+        "docedit_run": cfg.name, "config": asdict(cfg),
+    }  # fmt: skip
+    best = {"auc": -1.0, "epoch": -1, "dice": float("nan")}
+    log: list[dict] = []
+    since, start = 0, 0
+    last = out / "last.pth"
+    if resume and last.is_file():
+        ck = torch.load(last, map_location=device, weights_only=False)
+        model.load_state_dict(ck["model"])
+        opt.load_state_dict(ck["opt"])
+        sched.load_state_dict(ck["sched"])
+        best, log, since, start = ck["best"], ck["log"], ck["since"], ck["epoch"] + 1
+        print(f"[{run_name}] resumed at epoch {start}")
+
+    stopped_early = False
+    for ep in range(start, cfg.epochs):
+        model.train()
+        t0, losses, parts = time.time(), [], []
+        for x, m, y in tr_loader:
+            x, m, y = x.to(device, non_blocking=True), m.to(device), y.to(device)
+            opt.zero_grad(set_to_none=True)
+            with torch.autocast("cuda", dtype=amp, enabled=use_amp):
+                c, s = model(x)
+            loss, lc, ls = joint_loss(c, s, y, m, cfg)
+            if not torch.isfinite(loss):
+                raise RuntimeError(f"non-finite loss at epoch {ep}")
+            loss.backward()
+            opt.step()
+            losses.append(loss.item())
+            parts.append((lc.item(), ls.item()))
+        sched.step()
+        auc, dice = val_auc(model, va_loader, device, amp)
+        rec = {
+            "epoch": ep,
+            "train_loss": float(np.mean(losses)),
+            "loss_cls": float(np.mean([p[0] for p in parts])),
+            "loss_seg": float(np.mean([p[1] for p in parts])),
+            "val_auc": auc,
+            "val_dice": dice,
+            "seconds": round(time.time() - t0, 1),
+        }
+        log.append(rec)
+        print(f"  ep{ep}: loss {rec['train_loss']:.4f} val_auc {auc:.4f} "
+              f"dice {dice:.4f} ({rec['seconds']} s)", flush=True)  # fmt: skip
+        if auc == auc and auc > best["auc"] + cfg.min_delta:
+            best, since = {"auc": auc, "epoch": ep, "dice": dice}, 0
+            torch.save(
+                {"model": model.state_dict(), "args": ckpt_args, "epoch": ep, "val_auc": auc},
+                out / "best.pth",
+            )
+        else:
+            since += 1
+        tmp = out / "last.pth.tmp"
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
+                    "sched": sched.state_dict(), "epoch": ep, "best": best, "log": log,
+                    "since": since}, tmp)  # fmt: skip
+        os.replace(tmp, last)
+        if cfg.patience and since >= cfg.patience:
+            stopped_early = True
+            print(f"  early stop at epoch {ep}; best epoch {best['epoch']}")
+            break
+
+    report = {
+        "run": run_name,
+        "config": asdict(cfg),
+        "seed": seed,
+        "git": git,
+        "environment": {
+            "torch": torch.__version__,
+            "device": device,
+            "gpu": torch.cuda.get_device_name() if device != "cpu" else None,
+        },
+        "manifest": Path(manifest).as_posix(),
+        "train_rows": _counts(tr_rows),
+        "select_val_rows": _counts(va_rows),
+        "best": best,
+        "stopped_early": stopped_early,
+        "epochs_run": len(log),
+        "log": log,
+        "checkpoint": (out / "best.pth").as_posix(),
+    }
+    (Path(results) / "train").mkdir(parents=True, exist_ok=True)
+    path = Path(results) / "train" / f"{run_name}.json"
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"[{run_name}] best epoch {best['epoch']} val_auc {best['auc']:.4f} -> {path}")
+    return report
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--config", type=Path, required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--manifest", type=Path, default=Path("data/manifests/splits.parquet"))
+    ap.add_argument("--runs", type=Path, default=Path("data/runs"))
+    ap.add_argument("--results", type=Path, default=Path("results"))
+    ap.add_argument("--cache-root", type=Path, default=CACHE_ROOT)
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--resume", action="store_true")
+    args = ap.parse_args(argv)
+    cfg = Config.load(args.config)
+    train(cfg, args.seed, args.manifest, args.runs, args.results, args.cache_root,
+          args.device, args.resume)  # fmt: skip
+
+
+if __name__ == "__main__":
+    main()

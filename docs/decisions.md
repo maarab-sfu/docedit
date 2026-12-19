@@ -262,3 +262,13 @@ A small cloud CPU will have 2 to 4 cores. The 2-thread number is the closer guid
 - **New target: AUC of 0.65 or higher on greyscale copies.** Flag rates alone hide the failure in D61: damage lowers every score, so fewer pages are flagged because less is detected.
 - The AUC baselines are our runs without DocILE (D60), so they compare like with like. "After damage" means the highest flag rate of the 19 conditions other than clean, plain greyscale included.
 - The flag-rate targets hold at the threshold frozen on validation. Raising the threshold alone can meet them, so they count only together with the AUC targets.
+
+## 2026-12-18: Week 2 starts (plan approved)
+
+**D64. Training: DocTwin-Det's recipe, epochs chosen on the training generators only.** Code: `docedit.train`, one config per run in `configs/`. Command: `python -m docedit.train --config configs/r0_baseline.json --seed 0`.
+- **Recipe copied, not tuned.** Settings come from the `args` stored in DocTwin-Det's released checkpoint and match DocTwin's `configs/doctwin_det.json`: EfficientNet-B0 (ImageNet weights from timm), joint head, squash to 512 px, flips (horizontal 0.5, vertical 0.1), loss `BCE + 2 × (BCE + Dice)` with the map term on edited pages only, AdamW (lr 1e-4, weight decay 1e-4), cosine over 40 epochs, batch 16, bf16, early stop after 10 epochs without a gain in validation AUC. Page-regen (F1) edits are included, as in DocTwin's `build_manifest_v2.py`. *Why:* R0 then differs from DocTwin-Det only in its data, so a gain or loss in R0 is about the data.
+- **The best epoch is chosen on validation pages of the training generators** (`select_val`, plain image-level AUC as in DocTwin). Ideogram, the held-out generator (rule 2), is never used during a run. It only compares finished runs, through `evaluate.py`. *Why:* choosing epochs on Ideogram would make it less of an unseen generator.
+- **Pages are read from 512 px copies** (`docedit.data.cache`, `data/cache/sq512/`, keyed by SHA-256). They are made the way DocTwin made `train/v2_512`, and are identical to what `evaluate.py` feeds the model: checked on 5 validation pages, difference 0.0. Only train and val rows can be cached.
+- 1,305 genuine images have identical bytes in DocTwin and v1 (the same source page). Each such pair sits in one split (D47), so nothing leaks. When both datasets are trained on (R1), these pages count twice.
+- Weights stay in `data/runs/` (never committed). The config, data counts and the epoch log go to `results/train/{run}.json`.
+- Differences from DocTwin's run, kept on purpose: no DocILE (D9), our cleaned splits (D44, D47), and current timm/torch versions.
