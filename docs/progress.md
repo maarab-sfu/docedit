@@ -5,7 +5,8 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 ## Where we are
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
-- **Waiting on you:** confirm the four targets (see "Open decisions"). Then the week 2 plan.
+- **Targets confirmed** (D63).
+- **Waiting on you:** OK for the week 2 plan (below).
 - Last updated: 2026-12-18.
 
 ## Steps so far
@@ -20,8 +21,8 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | F | `evaluate.py` and the DocTwin-Det wrapper | Done |
 | G | TruFor wrapper | Done |
 | H | Rule 4 check, then baselines on validation (damage, CPU time) | Done |
-| — | Confirm targets | **Next** |
-| Week 2 | Train a stronger detector | Not started |
+| — | Confirm targets | Done |
+| Week 2 | Train a stronger detector | **Plan waiting for OK** |
 
 ## Motivation
 
@@ -73,21 +74,26 @@ DocTwin-Det, published weights, mean of 3 seeds.
 2. Compression hurts detection. Greyscale almost removes it: the model relies on colour.
 3. The false-alarm rate is already too high on clean pages.
 
-## What we are trying now
+## Targets (confirmed 2026-12-18)
 
-Fixing the targets before any training. Proposed:
+Measured once on the locked test, DocTwin-Bench without DocILE, at the frozen threshold.
 
-| Measure | Baseline | Target |
+| Measure | DocTwin-Det | Target |
 |---|---|---|
 | AUC, unseen generator | 0.695 | 0.75 or higher |
+| AUC on greyscale copies, unseen generator | 0.534 (v1 val) | 0.65 or higher |
 | Genuine pages flagged, clean | 7.7% | 5% or lower |
-| Genuine pages flagged, worst damage | 9.9% (v1 val) | 5% or lower |
+| Genuine pages flagged, worst of 19 damage conditions | 9.9% (v1 val) | 5% or lower |
 | CPU time per page, 2 threads | 474 ms | Under 300 ms |
-| *New:* AUC on greyscale, unseen generator | 0.534 (v1 val) | 0.65 or higher |
+
+Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). Its model step alone takes 398 ms on 2 threads, so the speed target depends on week 3 (ONNX, INT8).
+
+## What we are trying now
+
+Week 2 plan, waiting for OK. Details in the chat.
 
 ## Open decisions
 
-- Confirm the targets above (2-thread timing and the greyscale AUC target are new).
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.
 

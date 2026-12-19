@@ -256,3 +256,9 @@ Findings:
 - 2 threads: median 473.9 ms, p90 572.4 ms, model 397.9 ms.
 - An earlier 8-thread run gave a median of 302.6 ms, so run-to-run spread is about 20 ms.
 A small cloud CPU will have 2 to 4 cores. The 2-thread number is the closer guide for the live service.
+
+**D63. Targets confirmed with the user (2026-12-18), with two changes.** Written into CLAUDE.md and `rules.md`.
+- **CPU time is measured on 2 threads.** A small cloud CPU has 2 to 4 cores, so 8 threads would overstate our speed. DocTwin-Det takes 474 ms (D62), so it misses this target.
+- **New target: AUC of 0.65 or higher on greyscale copies.** Flag rates alone hide the failure in D61: damage lowers every score, so fewer pages are flagged because less is detected.
+- The AUC baselines are our runs without DocILE (D60), so they compare like with like. "After damage" means the highest flag rate of the 19 conditions other than clean, plain greyscale included.
+- The flag-rate targets hold at the threshold frozen on validation. Raising the threshold alone can meet them, so they count only together with the AUC targets.

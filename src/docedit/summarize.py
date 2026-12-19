@@ -131,7 +131,7 @@ def damage(results: Path, model: str, seeds: tuple[int, ...] = (0, 1, 2)) -> dic
             }  # fmt: skip
     worst = {}
     for ds in datasets:
-        damaged = [c for c in conditions if c not in ("none", "grey")]
+        damaged = [c for c in conditions if c != "none"]  # grey counts as damage
         rates = {c: table[c][ds]["flagged_untouched"]["mean"] for c in damaged}
         c_max = max(rates, key=rates.get)
         worst[ds] = {

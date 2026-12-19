@@ -82,14 +82,15 @@ Copy these into `docs/rules.md` in week 1, with a date. Do not loosen them later
 
 ## Targets
 
-Confirm or change these at the end of week 1, before training.
+Confirmed on 2026-12-18 (D63). Measured once on the locked test, at the frozen threshold, on DocTwin-Bench without DocILE. Other test sets are reported too.
 
-| Measure | Starting point | Target |
+| Measure | Starting point (DocTwin-Det) | Target |
 |---|---|---|
-| AUC on spliced fields, unseen generator | 0.665 (DocTwin-Det, published) | 0.75 or higher |
-| Genuine pages flagged, clean | 6.8% (DocTwin-Det, published, untouched genuine pages; see D35) | 5% or lower |
-| Genuine pages flagged after damage | Measure in week 1 | 5% or lower |
-| Time per page on a CPU | Measure in week 1 | Under 300 ms |
+| AUC on spliced fields, unseen generator (held-out macro) | 0.695 without DocILE (0.665 published, with DocILE) | 0.75 or higher |
+| AUC on greyscale copies, unseen generator | 0.534 (v1 validation) | 0.65 or higher |
+| Genuine pages flagged, clean (untouched genuine pages) | 7.7% without DocILE (6.8% published) | 5% or lower |
+| Genuine pages flagged after damage (highest of the 19 damage conditions) | 9.9% (v1 validation) | 5% or lower |
+| Time per page on a CPU, 2 threads, median | 474 ms | Under 300 ms |
 
 ## Plan
 
