@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- Redraw plan approved (D68). **Rendering the 1,400 redrawn fields now**, then scoring the 200 test redraws, then R3 and R3c.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c are training now.**
 - Last updated: 2026-12-19, evening.
 
 ## Steps so far
@@ -27,7 +27,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | Done (D69) |
 | R2 | + random damage in training | Waiting |
-| R3 | + redrawn fields (with control R3c) | **Rendering fields** (D68) |
+| R3 | + redrawn fields (with control R3c) | Fields rendered and scored (D70); **training** |
 | R4 | Combine what helps | Waiting |
 
 ## Motivation
@@ -106,6 +106,18 @@ R0 trained on about a fifth of DocTwin-Det's data: 78% of DocTwin-Train is DocIL
 | Genuine pages flagged, worst damage | 17.3% | 6.9% |
 
 Every R1 seed beats every R0 seed. But R1 adds a generator and 79% more images at once, so we cannot say which helped. The model sees Gemini edits almost perfectly in colour and not at all in grey: it learns colour traces. R1 is the baseline for R2 and R3.
+
+**Redrawn fields: generated, or changed?** (`*_redraw_val.json`, D70)
+
+Each field is redrawn twice by FLUX: once with its own text ("same"), once with new text ("changed"). Matched AUC, clean:
+
+| | DocTwin's own FLUX edit | Same text | Changed text |
+|---|---|---|---|
+| DocTwin-Det | 0.958 | 0.964 | 0.971 |
+| R0 | 0.886 | 0.886 | 0.939 |
+| R1 | 0.901 | 0.926 | 0.954 |
+
+A field redrawn with its *own* text is caught as often as a real forgery. On the same page, the changed version scores higher only 58-63% of the time (50% = text does not matter). So the models read generator traces, not content. A genuine field touched by a generator would be flagged too.
 
 ## Targets (confirmed 2026-12-18)
 

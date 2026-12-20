@@ -155,12 +155,89 @@ def damage(results: Path, model: str, seeds: tuple[int, ...] = (0, 1, 2)) -> dic
     }
 
 
+def _paired(frame, same: str, changed: str) -> tuple[float, int]:
+    """Share of pages, among those with both versions, where `changed` scores above `same`."""
+    by = {g: frame[frame["generator"] == g].set_index("page_id")["score"] for g in (same, changed)}
+    both = by[same].index.intersection(by[changed].index)
+    if len(both) == 0:
+        return float("nan"), 0
+    return float((by[changed][both] > by[same][both]).mean()), len(both)
+
+
+def redraw(results: Path, model: str, seeds: tuple[int, ...] = (0, 1, 2)) -> dict:
+    """Redrawn fields (D68): matched AUC and share flagged per version, mean over seeds."""
+    import pandas as pd
+
+    names = [f"{model}-s{s}_redraw_val" for s in seeds]
+    reps = [json.loads((results / f"{n}.json").read_text(encoding="utf-8")) for n in names]
+    scores = [pd.read_parquet(results / f"{n}_scores.parquet") for n in names]
+    conditions = reps[0]["conditions"]
+    thr = reps[0]["threshold"]
+    for r in reps:
+        if r["split"] != "val" or r["conditions"] != conditions or r["threshold"] != thr:
+            raise ValueError(f"{r['name']}: not a val redraw run over the same conditions")
+    table: dict = {}
+    for cond in conditions:
+        blocks = [r["results"][cond]["doctwin"] for r in reps]
+        frames = [s[s["damage"] == cond] for s in scores]
+        cells = sorted(blocks[0]["cells"])
+        row: dict = {
+            "genuine_flagged": _stats(blocks, lambda b: b["genuine_flagged_untouched"]["rate"]),
+            "n_genuine": blocks[0]["genuine_flagged_untouched"]["n_genuine"],
+        }
+        for c in cells:
+            gen = blocks[0]["cells"][c]["generator"]
+            row[gen] = {
+                "n": blocks[0]["cells"][c]["n_fake"],
+                "auc": _stats(blocks, lambda b, c=c: b["cells"][c]["auc"]),
+                "flagged": _stats(
+                    frames, lambda f, g=gen: (f.loc[f["generator"] == g, "score"] > thr).mean()
+                ),
+            }
+        same = [g for g in row if g.endswith("-same")]
+        changed = [g[: -len("same")] + "changed" for g in same]
+        if len(same) == 1 and changed[0] in row:
+            same, changed = same[0], changed[0]
+            row["paired"] = {
+                "n_pages": _paired(frames[0], same, changed)[1],
+                "changed_above_same": _stats(
+                    frames, lambda f, s=same, c=changed: _paired(f, s, c)[0]
+                ),
+            }
+        table[cond] = row
+    return {
+        "what": f"{model} on the validation redrawn fields (D68). auc = matched-twin AUC "
+        "against the page's own genuine image; flagged = share with score > threshold. "
+        "flux.2-klein is DocTwin's own forgery of the same field, for reference. "
+        "Mean and sd over seeds.",
+        "reports": names,
+        "commits": sorted({r["git"]["commit"] for r in reps}),
+        "dirty": any(r["git"]["dirty"] for r in reps),
+        "threshold": thr,
+        "doctwin_train_copy_pages": reps[0].get("doctwin_train_copy_pages"),
+        "conditions": conditions,
+        "by_condition": table,
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["rule4", "damage"])
+    ap.add_argument("what", choices=["rule4", "damage", "redraw"])
     ap.add_argument("--results", type=Path, default=Path("results"))
-    ap.add_argument("--model", default="doctwin-det", help="for damage")
+    ap.add_argument("--model", default="doctwin-det", help="for damage and redraw")
     args = ap.parse_args(argv)
+    if args.what == "redraw":
+        out = redraw(args.results, args.model)
+        path = args.results / f"{args.model}_redraw_val.json"
+        path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"-> {path}")
+        for cond, row in out["by_condition"].items():
+            print(cond, "genuine flagged", row["genuine_flagged"]["mean"])
+            for g, v in row.items():
+                if isinstance(v, dict) and "auc" in v:
+                    auc, flag = v["auc"]["mean"], v["flagged"]["mean"]
+                    print(f"  {g}: n {v['n']} auc {auc} flagged {flag}")
+        return
     if args.what == "damage":
         out = damage(args.results, args.model)
         path = args.results / f"{args.model}_val_damage.json"

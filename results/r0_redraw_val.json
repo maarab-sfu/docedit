@@ -1,0 +1,194 @@
+{
+  "what": "r0 on the validation redrawn fields (D68). auc = matched-twin AUC against the page's own genuine image; flagged = share with score > threshold. flux.2-klein is DocTwin's own forgery of the same field, for reference. Mean and sd over seeds.",
+  "reports": [
+    "r0-s0_redraw_val",
+    "r0-s1_redraw_val",
+    "r0-s2_redraw_val"
+  ],
+  "commits": [
+    "087f26ecc1293886f73a89a91441f13efd8226fc"
+  ],
+  "dirty": false,
+  "threshold": 0.5,
+  "doctwin_train_copy_pages": 275,
+  "conditions": [
+    "none",
+    "grey"
+  ],
+  "by_condition": {
+    "none": {
+      "genuine_flagged": {
+        "mean": 0.1168,
+        "sd": 0.0305,
+        "per_seed": [
+          0.0863,
+          0.1472,
+          0.1168
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.8858,
+          "sd": 0.0028,
+          "per_seed": [
+            0.8889,
+            0.8835,
+            0.8849
+          ]
+        },
+        "flagged": {
+          "mean": 0.7392,
+          "sd": 0.0209,
+          "per_seed": [
+            0.715,
+            0.7513,
+            0.7513
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.9392,
+          "sd": 0.0056,
+          "per_seed": [
+            0.9456,
+            0.9368,
+            0.9351
+          ]
+        },
+        "flagged": {
+          "mean": 0.847,
+          "sd": 0.0036,
+          "per_seed": [
+            0.8491,
+            0.8491,
+            0.8428
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.8861,
+          "sd": 0.008,
+          "per_seed": [
+            0.8926,
+            0.8771,
+            0.8885
+          ]
+        },
+        "flagged": {
+          "mean": 0.7222,
+          "sd": 0.012,
+          "per_seed": [
+            0.7292,
+            0.7292,
+            0.7083
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.6061,
+          "sd": 0.015,
+          "per_seed": [
+            0.5974,
+            0.6234,
+            0.5974
+          ]
+        }
+      }
+    },
+    "grey": {
+      "genuine_flagged": {
+        "mean": 0.0321,
+        "sd": 0.0178,
+        "per_seed": [
+          0.0305,
+          0.0508,
+          0.0152
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.6539,
+          "sd": 0.0097,
+          "per_seed": [
+            0.6437,
+            0.6549,
+            0.663
+          ]
+        },
+        "flagged": {
+          "mean": 0.2263,
+          "sd": 0.0209,
+          "per_seed": [
+            0.2383,
+            0.2383,
+            0.2021
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.7458,
+          "sd": 0.0242,
+          "per_seed": [
+            0.7232,
+            0.7428,
+            0.7713
+          ]
+        },
+        "flagged": {
+          "mean": 0.3899,
+          "sd": 0.0109,
+          "per_seed": [
+            0.3962,
+            0.3962,
+            0.3774
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.6779,
+          "sd": 0.0171,
+          "per_seed": [
+            0.664,
+            0.6727,
+            0.697
+          ]
+        },
+        "flagged": {
+          "mean": 0.283,
+          "sd": 0.0108,
+          "per_seed": [
+            0.2865,
+            0.2917,
+            0.2708
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.5996,
+          "sd": 0.0333,
+          "per_seed": [
+            0.6364,
+            0.5714,
+            0.5909
+          ]
+        }
+      }
+    }
+  }
+}

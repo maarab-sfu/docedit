@@ -59,3 +59,30 @@ def test_damage_summary_averages_seeds_and_finds_the_worst_condition(tmp_path):
     assert s["worst_damage_rate"] == 0.16
     assert out["by_condition"]["none"]["ds"]["flagged_untouched"]["per_seed"] == [0.05, 0.06, 0.07]
     assert out["by_condition"]["none"]["ds"]["auc_by_generator"]["g1"]["mean"] == 0.8
+
+
+def test_redraw_summary_gives_auc_and_share_flagged_per_version(tmp_path):
+    import pandas as pd
+
+    for seed, auc in zip((0, 1, 2), (0.6, 0.7, 0.8), strict=True):
+        cells = {"single-field-splice/g-same": {"generator": "g-same", "n_fake": 2, "auc": auc},
+                 "single-field-splice/g-changed": {"generator": "g-changed", "n_fake": 1,
+                                                   "auc": 0.9}}  # fmt: skip
+        block = {"cells": cells, "genuine_flagged_untouched": {"rate": 0.5, "n_genuine": 2}}
+        rep = {"name": f"m-s{seed}_redraw_val", "split": "val", "conditions": ["none"],
+               "threshold": 0.5, "git": {"commit": "abc", "dirty": False},
+               "results": {"none": {"doctwin": block}}}  # fmt: skip
+        (tmp_path / f"m-s{seed}_redraw_val.json").write_text(json.dumps(rep))
+        pd.DataFrame({
+            "page_id": ["p1", "p2", "p1", "p1", "p2"],
+            "generator": ["g-same", "g-same", "g-changed", None, None],
+            "score": [0.9, 0.4 if seed else 0.6, 0.95 if seed else 0.5, 0.7, 0.1],
+            "damage": ["none"] * 5,
+        }).to_parquet(tmp_path / f"m-s{seed}_redraw_val_scores.parquet")  # fmt: skip
+    out = S.redraw(tmp_path, "m")
+    row = out["by_condition"]["none"]
+    assert row["g-same"]["auc"]["mean"] == 0.7
+    assert row["g-same"]["flagged"]["per_seed"] == [1.0, 0.5, 0.5]
+    assert row["genuine_flagged"]["mean"] == 0.5
+    assert row["paired"]["n_pages"] == 1
+    assert row["paired"]["changed_above_same"]["per_seed"] == [0.0, 1.0, 1.0]

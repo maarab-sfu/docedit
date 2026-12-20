@@ -330,3 +330,20 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Caveat:** R1 changes two things at once, a new generator and 79% more images. It does not show which one helped.
 - Seeds ran on three commits (1d2f5ff, 23c8d36, 2f79214). The changes between them touch only redraw code and the optional `extra_manifests` key, which R1 does not use. All three train on the same rows (digest `f30ad908...`) and none was dirty.
 - **Consequence:** R1 becomes the baseline for R2 and R3. Greyscale stays the main weakness (target 0.65).
+
+**D70. Redrawn fields rendered and scored (2026-12-19).** Files: `results/{doctwin-det,r0,r1}_redraw_val.json` and the per-seed `*_redraw_val.json` reports.
+- **Renders:** 1,400 attempted. Validation: 192 of 200 "same" and 159 of 200 "changed" pass, 154 pages have both. Training: 499 "same", 482 "changed". Most validation failures are the exact read-back rule (D68).
+- **Memory fix:** the text encoder and transformer together need about 16 GB, so with other apps open Windows spilled into system RAM (30 s per render). The renderer now encodes each 50 fields' prompts with only the text encoder on the GPU, then renders with only the transformer. 6 re-rendered images were identical to the pixel. GPU memory 8.4 GB, 0.5-2 s per render, 44 min in all.
+- **Matched AUC, clean (mean of 3 seeds):**
+
+| | DocTwin's FLUX-9B edit (ref) | Same text | Changed text |
+|---|---|---|---|
+| DocTwin-Det | 0.958 | 0.964 | 0.971 |
+| R0 | 0.886 | 0.886 | 0.939 |
+| R1 | 0.901 | 0.926 | 0.954 |
+
+- **Greyscale:** all fall to 0.59-0.75. Same 0.595 / 0.678 / 0.664, changed 0.647 / 0.746 / 0.727 (DocTwin-Det / R0 / R1).
+- **Paired, on the 154 pages with both versions:** the changed version scores above the same version on 58% (DocTwin-Det), 61% (R0), 63% (R1) of pages, clean. 50% would mean the text does not matter.
+- **Answer to the plan's question:** the detectors flag a field mainly because it was generated, not because its text changed. Redrawing a field with its own value is caught about as often as a real FLUX forgery. New text adds a small effect.
+- **Caveat:** DocTwin-Det trained on copies of 275 of these pages (genuine images from DocTwin's training table, D61), so its numbers here are optimistic. R0 and R1 never saw these pages.
+- **Consequence for R3:** "same" redraws carry the same trace as forgeries, so training on them labelled edited should change little. R3 against R3c still tests this, as planned. Both add to R0, as approved (D68), not to R1.

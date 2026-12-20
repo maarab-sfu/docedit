@@ -1,0 +1,583 @@
+{
+  "name": "r1-s0_redraw_val",
+  "purpose": "dev",
+  "split": "val",
+  "datasets": [
+    "doctwin"
+  ],
+  "started": "2026-12-20T01:18:49+00:00",
+  "command": "D:\\Work\\edit-detector\\src\\docedit\\evaluate.py --model doctwin-det --ckpt data/runs/r1-s0/best.pth --manifest data/manifests/redraws.parquet --split val --damage none grey --workers 8 --name r1-s0_redraw_val",
+  "git": {
+    "commit": "087f26ecc1293886f73a89a91441f13efd8226fc",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pillow": "13.0.0",
+    "libjpeg": "8.0",
+    "libwebp": "1.6.0",
+    "torch": "2.11.0+cu128",
+    "cuda_device": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "model": {
+    "model": "docedit run r1",
+    "ckpt": "data/runs/r1-s0/best.pth",
+    "ckpt_sha256": "6947b01488c799748498464e0bea2055f3d67eca3193f1906d209d5479adab48",
+    "preprocessing": "squash to 512x512, PIL bilinear, ImageNet",
+    "score": "sigmoid(cls_logit)",
+    "device": "cuda",
+    "epoch": 22,
+    "ckpt_val_auc": 0.9462224434895015,
+    "seed": 0,
+    "trained_on": "docedit cache"
+  },
+  "manifest": {
+    "path": "data/manifests/redraws.parquet",
+    "rows_scored": 741,
+    "pages_scored": 197,
+    "digest_of_scored_rows": "e2ea6724edcb783a2330723adb6d64cdd3b9392fa67791c9eb78aaeeed0d9cd5",
+    "limit_pages": null
+  },
+  "metric": "DocTwin matched-twin AUC (D33); flagged means score > threshold (D7)",
+  "threshold": 0.5,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 0
+  },
+  "conditions": [
+    "none",
+    "grey"
+  ],
+  "seconds_per_condition": {
+    "none": 20.2,
+    "grey": 18.7
+  },
+  "doctwin_train_copy_pages": 275,
+  "results": {
+    "none": {
+      "doctwin": {
+        "cells": {
+          "single-field-splice/flux.2-klein": {
+            "edit_scope": "single-field-splice",
+            "generator": "flux.2-klein",
+            "n_fake": 193,
+            "n_fake_without_twin": 0,
+            "n_pages": 193,
+            "n_groups": 193,
+            "auc": 0.8979838384923086,
+            "win_rate": 0.9015544041450777,
+            "auc_ci": {
+              "lo": 0.8674561733200892,
+              "hi": 0.9269530725657065,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.8601036269430051,
+              "hi": 0.9430051813471503,
+              "draws": 2000
+            }
+          },
+          "single-field-splice/flux.2-klein-4b-changed": {
+            "edit_scope": "single-field-splice",
+            "generator": "flux.2-klein-4b-changed",
+            "n_fake": 159,
+            "n_fake_without_twin": 0,
+            "n_pages": 159,
+            "n_groups": 159,
+            "auc": 0.9599303825006922,
+            "win_rate": 0.9433962264150944,
+            "auc_ci": {
+              "lo": 0.9385704679403505,
+              "hi": 0.978245520351252,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.9056603773584906,
+              "hi": 0.9748427672955975,
+              "draws": 2000
+            }
+          },
+          "single-field-splice/flux.2-klein-4b-same": {
+            "edit_scope": "single-field-splice",
+            "generator": "flux.2-klein-4b-same",
+            "n_fake": 192,
+            "n_fake_without_twin": 0,
+            "n_pages": 192,
+            "n_groups": 192,
+            "auc": 0.9254014756944444,
+            "win_rate": 0.9010416666666666,
+            "auc_ci": {
+              "lo": 0.8987609863281251,
+              "hi": 0.9484598795572916,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.859375,
+              "hi": 0.9427083333333334,
+              "draws": 2000
+            }
+          }
+        },
+        "macro": {
+          "auc_mean": 0.9277718988958151,
+          "n_cells": 3
+        },
+        "strata": {
+          "dataset": {
+            "doctwin": {
+              "n_fake": 544,
+              "n_fake_without_twin": 0,
+              "n_pages": 197,
+              "n_groups": 197,
+              "auc": 0.9263489403114187,
+              "win_rate": 0.9136029411764706,
+              "auc_ci": {
+                "lo": 0.9039219685331238,
+                "hi": 0.9459841698807678,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.8800626964602979,
+                "hi": 0.9457529001638584,
+                "draws": 2000
+              }
+            }
+          },
+          "source_corpus": {
+            "CORD": {
+              "n_fake": 137,
+              "n_fake_without_twin": 0,
+              "n_pages": 48,
+              "n_groups": 48,
+              "auc": 0.9521551494485588,
+              "win_rate": 0.9416058394160584,
+              "auc_ci": {
+                "lo": 0.9211175624374054,
+                "hi": 0.977119794842783,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.8955027494108405,
+                "hi": 0.9785714285714285,
+                "draws": 2000
+              }
+            },
+            "WildReceipt": {
+              "n_fake": 100,
+              "n_fake_without_twin": 0,
+              "n_pages": 35,
+              "n_groups": 35,
+              "auc": 0.9328,
+              "win_rate": 1.0,
+              "auc_ci": {
+                "lo": 0.8843375431510908,
+                "hi": 0.9751044749316283,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 1.0,
+                "hi": 1.0,
+                "draws": 2000
+              }
+            },
+            "XFUND": {
+              "n_fake": 307,
+              "n_fake_without_twin": 0,
+              "n_pages": 114,
+              "n_groups": 114,
+              "auc": 0.9153094462540716,
+              "win_rate": 0.8729641693811075,
+              "auc_ci": {
+                "lo": 0.8814995266935435,
+                "hi": 0.9448390255652958,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.8149259267222844,
+                "hi": 0.927874745526626,
+                "draws": 2000
+              }
+            }
+          },
+          "generator": {
+            "flux.2-klein": {
+              "n_fake": 193,
+              "n_fake_without_twin": 0,
+              "n_pages": 193,
+              "n_groups": 193,
+              "auc": 0.8979838384923086,
+              "win_rate": 0.9015544041450777,
+              "auc_ci": {
+                "lo": 0.8674561733200892,
+                "hi": 0.9269530725657065,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.8601036269430051,
+                "hi": 0.9430051813471503,
+                "draws": 2000
+              }
+            },
+            "flux.2-klein-4b-changed": {
+              "n_fake": 159,
+              "n_fake_without_twin": 0,
+              "n_pages": 159,
+              "n_groups": 159,
+              "auc": 0.9599303825006922,
+              "win_rate": 0.9433962264150944,
+              "auc_ci": {
+                "lo": 0.9385704679403505,
+                "hi": 0.978245520351252,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.9056603773584906,
+                "hi": 0.9748427672955975,
+                "draws": 2000
+              }
+            },
+            "flux.2-klein-4b-same": {
+              "n_fake": 192,
+              "n_fake_without_twin": 0,
+              "n_pages": 192,
+              "n_groups": 192,
+              "auc": 0.9254014756944444,
+              "win_rate": 0.9010416666666666,
+              "auc_ci": {
+                "lo": 0.8987609863281251,
+                "hi": 0.9484598795572916,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.859375,
+                "hi": 0.9427083333333334,
+                "draws": 2000
+              }
+            }
+          }
+        },
+        "held_out_macro": {
+          "cells": {
+            "single-field-splice/qwen-image-edit": null,
+            "multi-field-splice/qwen-image-edit": null
+          },
+          "auc_mean": NaN
+        },
+        "genuine_flagged_untouched": {
+          "threshold": 0.5,
+          "n_genuine": 197,
+          "flagged": 17,
+          "rate": 0.08629441624365482,
+          "rate_ci": {
+            "lo": 0.050761421319796954,
+            "hi": 0.12690355329949238,
+            "draws": 2000
+          }
+        },
+        "genuine_flagged_all": {
+          "threshold": 0.5,
+          "n_genuine": 197,
+          "flagged": 17,
+          "rate": 0.08629441624365482,
+          "rate_ci": {
+            "lo": 0.050761421319796954,
+            "hi": 0.12690355329949238,
+            "draws": 2000
+          }
+        },
+        "doctwin_train_copy": {
+          "pages_with_copy": 0,
+          "with_copy": {
+            "n_fake": 0,
+            "n_fake_without_twin": 0,
+            "n_pages": 0,
+            "n_groups": 0,
+            "auc": NaN,
+            "win_rate": NaN
+          },
+          "without_copy": {
+            "n_fake": 544,
+            "n_fake_without_twin": 0,
+            "n_pages": 197,
+            "n_groups": 197,
+            "auc": 0.9263489403114187,
+            "win_rate": 0.9136029411764706,
+            "auc_ci": {
+              "lo": 0.9039219685331238,
+              "hi": 0.9459841698807678,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.8800626964602979,
+              "hi": 0.9457529001638584,
+              "draws": 2000
+            }
+          }
+        }
+      }
+    },
+    "grey": {
+      "doctwin": {
+        "cells": {
+          "single-field-splice/flux.2-klein": {
+            "edit_scope": "single-field-splice",
+            "generator": "flux.2-klein",
+            "n_fake": 193,
+            "n_fake_without_twin": 0,
+            "n_pages": 193,
+            "n_groups": 193,
+            "auc": 0.6143789095009262,
+            "win_rate": 0.6113989637305699,
+            "auc_ci": {
+              "lo": 0.5804961207012268,
+              "hi": 0.6498476469166957,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.5440414507772021,
+              "hi": 0.6787564766839378,
+              "draws": 2000
+            }
+          },
+          "single-field-splice/flux.2-klein-4b-changed": {
+            "edit_scope": "single-field-splice",
+            "generator": "flux.2-klein-4b-changed",
+            "n_fake": 159,
+            "n_fake_without_twin": 0,
+            "n_pages": 159,
+            "n_groups": 159,
+            "auc": 0.6869190301016573,
+            "win_rate": 0.6666666666666666,
+            "auc_ci": {
+              "lo": 0.6433289822396266,
+              "hi": 0.731423796527036,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.5974842767295597,
+              "hi": 0.7358490566037735,
+              "draws": 2000
+            }
+          },
+          "single-field-splice/flux.2-klein-4b-same": {
+            "edit_scope": "single-field-splice",
+            "generator": "flux.2-klein-4b-same",
+            "n_fake": 192,
+            "n_fake_without_twin": 0,
+            "n_pages": 192,
+            "n_groups": 192,
+            "auc": 0.6352267795138888,
+            "win_rate": 0.6927083333333334,
+            "auc_ci": {
+              "lo": 0.5991190592447917,
+              "hi": 0.6736402723524305,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.625,
+              "hi": 0.7552083333333334,
+              "draws": 2000
+            }
+          }
+        },
+        "macro": {
+          "auc_mean": 0.6455082397054909,
+          "n_cells": 3
+        },
+        "strata": {
+          "dataset": {
+            "doctwin": {
+              "n_fake": 544,
+              "n_fake_without_twin": 0,
+              "n_pages": 197,
+              "n_groups": 197,
+              "auc": 0.642834937283737,
+              "win_rate": 0.65625,
+              "auc_ci": {
+                "lo": 0.6083664743220466,
+                "hi": 0.6802791888855326,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.6014362657091562,
+                "hi": 0.7098540145985401,
+                "draws": 2000
+              }
+            }
+          },
+          "source_corpus": {
+            "CORD": {
+              "n_fake": 137,
+              "n_fake_without_twin": 0,
+              "n_pages": 48,
+              "n_groups": 48,
+              "auc": 0.8528957323245777,
+              "win_rate": 0.8978102189781022,
+              "auc_ci": {
+                "lo": 0.7953899722814058,
+                "hi": 0.9063883144295108,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.8273313679883161,
+                "hi": 0.9558823529411765,
+                "draws": 2000
+              }
+            },
+            "WildReceipt": {
+              "n_fake": 100,
+              "n_fake_without_twin": 0,
+              "n_pages": 35,
+              "n_groups": 35,
+              "auc": 0.8251,
+              "win_rate": 0.87,
+              "auc_ci": {
+                "lo": 0.7520725806867675,
+                "hi": 0.8982322990420658,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.7857142857142857,
+                "hi": 0.9326923076923077,
+                "draws": 2000
+              }
+            },
+            "XFUND": {
+              "n_fake": 307,
+              "n_fake_without_twin": 0,
+              "n_pages": 114,
+              "n_groups": 114,
+              "auc": 0.49940052414349223,
+              "win_rate": 0.4788273615635179,
+              "auc_ci": {
+                "lo": 0.49459149931632,
+                "hi": 0.5036136591178318,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.4064490527393753,
+                "hi": 0.5534067550045855,
+                "draws": 2000
+              }
+            }
+          },
+          "generator": {
+            "flux.2-klein": {
+              "n_fake": 193,
+              "n_fake_without_twin": 0,
+              "n_pages": 193,
+              "n_groups": 193,
+              "auc": 0.6143789095009262,
+              "win_rate": 0.6113989637305699,
+              "auc_ci": {
+                "lo": 0.5804961207012268,
+                "hi": 0.6498476469166957,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.5440414507772021,
+                "hi": 0.6787564766839378,
+                "draws": 2000
+              }
+            },
+            "flux.2-klein-4b-changed": {
+              "n_fake": 159,
+              "n_fake_without_twin": 0,
+              "n_pages": 159,
+              "n_groups": 159,
+              "auc": 0.6869190301016573,
+              "win_rate": 0.6666666666666666,
+              "auc_ci": {
+                "lo": 0.6433289822396266,
+                "hi": 0.731423796527036,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.5974842767295597,
+                "hi": 0.7358490566037735,
+                "draws": 2000
+              }
+            },
+            "flux.2-klein-4b-same": {
+              "n_fake": 192,
+              "n_fake_without_twin": 0,
+              "n_pages": 192,
+              "n_groups": 192,
+              "auc": 0.6352267795138888,
+              "win_rate": 0.6927083333333334,
+              "auc_ci": {
+                "lo": 0.5991190592447917,
+                "hi": 0.6736402723524305,
+                "draws": 2000
+              },
+              "win_rate_ci": {
+                "lo": 0.625,
+                "hi": 0.7552083333333334,
+                "draws": 2000
+              }
+            }
+          }
+        },
+        "held_out_macro": {
+          "cells": {
+            "single-field-splice/qwen-image-edit": null,
+            "multi-field-splice/qwen-image-edit": null
+          },
+          "auc_mean": NaN
+        },
+        "genuine_flagged_untouched": {
+          "threshold": 0.5,
+          "n_genuine": 197,
+          "flagged": 5,
+          "rate": 0.025380710659898477,
+          "rate_ci": {
+            "lo": 0.005076142131979695,
+            "hi": 0.050761421319796954,
+            "draws": 2000
+          }
+        },
+        "genuine_flagged_all": {
+          "threshold": 0.5,
+          "n_genuine": 197,
+          "flagged": 5,
+          "rate": 0.025380710659898477,
+          "rate_ci": {
+            "lo": 0.005076142131979695,
+            "hi": 0.050761421319796954,
+            "draws": 2000
+          }
+        },
+        "doctwin_train_copy": {
+          "pages_with_copy": 0,
+          "with_copy": {
+            "n_fake": 0,
+            "n_fake_without_twin": 0,
+            "n_pages": 0,
+            "n_groups": 0,
+            "auc": NaN,
+            "win_rate": NaN
+          },
+          "without_copy": {
+            "n_fake": 544,
+            "n_fake_without_twin": 0,
+            "n_pages": 197,
+            "n_groups": 197,
+            "auc": 0.642834937283737,
+            "win_rate": 0.65625,
+            "auc_ci": {
+              "lo": 0.6083664743220466,
+              "hi": 0.6802791888855326,
+              "draws": 2000
+            },
+            "win_rate_ci": {
+              "lo": 0.6014362657091562,
+              "hi": 0.7098540145985401,
+              "draws": 2000
+            }
+          }
+        }
+      }
+    }
+  }
+}
