@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 (R1 + random damage in training, D72) is running**: seeds 0 and 2 are trained and scored. Seed 1 crashed twice on memory; it is rerunning with 8 workers (done around 5 PM).
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. R4 design waits for your choice.
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
@@ -26,7 +26,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | Week 2 | Train a stronger detector | **In progress** |
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | Done (D69) |
-| R2 | + random damage in training | **Running** (D72) |
+| R2 | + random damage in training | Done (D73): trade-off |
 | R3 | + redrawn fields (with control R3c) | Done (D70, D71): no gain |
 | R4 | Combine what helps | Waiting |
 
@@ -129,6 +129,20 @@ A field redrawn with its *own* text is caught as often as a real forgery. On the
 
 Same-text redraws change nothing. Changed-text redraws help a little, about as much as seed noise. Redraws are dropped from R4.
 
+**R2: random damage in training** (`r2_val_damage.json`, D73)
+
+Half of the training images get JPEG, WebP or resizing, and 20% are made greyscale. Screenshots are never used in training.
+
+| | R1 | R2 |
+|---|---|---|
+| Main score: Ideogram, mean of 20 conditions | 0.608 | **0.642** |
+| Ideogram clean / greyscale | 0.684 / 0.586 | 0.663 / **0.648** |
+| Ideogram screenshot (damage never trained on) | 0.690 | 0.641 |
+| Gemini greyscale | 0.545 | 0.796 |
+| Genuine flagged, clean / worst damage (threshold 0.5) | 6.4% / 6.9% | 12.3% / 32.1% |
+
+Every R2 seed beats every R1 seed on the main score, and greyscale nearly reaches its target. But the model is worse on clean pages and on screenshots, which it never trained on, and it flags far more genuine pages. It is a trade-off.
+
 ## Targets (confirmed 2026-12-18)
 
 Measured once on the locked test, DocTwin-Bench without DocILE, at the frozen threshold.
@@ -154,6 +168,7 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 
 ## Open decisions
 
+- R4's design: how much of R2's damage to keep (D73).
 
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.

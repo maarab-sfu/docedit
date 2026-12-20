@@ -1,0 +1,196 @@
+{
+  "what": "r2 on the validation redrawn fields (D68). auc = matched-twin AUC against the page's own genuine image; flagged = share with score > threshold. flux.2-klein is DocTwin's own forgery of the same field, for reference. Mean and sd over seeds.",
+  "reports": [
+    "r2-s0_redraw_val",
+    "r2-s1_redraw_val",
+    "r2-s2_redraw_val"
+  ],
+  "commits": [
+    "82959ccc71e97748b344d1a71813f2804bbaefe5",
+    "bf657c0c063e068e5c92ec86194252a74f279faf",
+    "c119db089713e377c5595c662c58d990878b8175"
+  ],
+  "dirty": false,
+  "threshold": 0.5,
+  "doctwin_train_copy_pages": 275,
+  "conditions": [
+    "none",
+    "grey"
+  ],
+  "by_condition": {
+    "none": {
+      "genuine_flagged": {
+        "mean": 0.1692,
+        "sd": 0.0443,
+        "per_seed": [
+          0.1574,
+          0.2183,
+          0.132
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.8355,
+          "sd": 0.01,
+          "per_seed": [
+            0.845,
+            0.8363,
+            0.8251
+          ]
+        },
+        "flagged": {
+          "mean": 0.6978,
+          "sd": 0.0368,
+          "per_seed": [
+            0.7047,
+            0.7306,
+            0.658
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.9127,
+          "sd": 0.0106,
+          "per_seed": [
+            0.9212,
+            0.9161,
+            0.9008
+          ]
+        },
+        "flagged": {
+          "mean": 0.8344,
+          "sd": 0.0384,
+          "per_seed": [
+            0.8428,
+            0.8679,
+            0.7925
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.864,
+          "sd": 0.0083,
+          "per_seed": [
+            0.8736,
+            0.8598,
+            0.8588
+          ]
+        },
+        "flagged": {
+          "mean": 0.7292,
+          "sd": 0.0317,
+          "per_seed": [
+            0.75,
+            0.7448,
+            0.6927
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.5671,
+          "sd": 0.0163,
+          "per_seed": [
+            0.5844,
+            0.5519,
+            0.5649
+          ]
+        }
+      }
+    },
+    "grey": {
+      "genuine_flagged": {
+        "mean": 0.1574,
+        "sd": 0.0221,
+        "per_seed": [
+          0.1675,
+          0.1726,
+          0.132
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.6734,
+          "sd": 0.0063,
+          "per_seed": [
+            0.6805,
+            0.6684,
+            0.6713
+          ]
+        },
+        "flagged": {
+          "mean": 0.3765,
+          "sd": 0.0216,
+          "per_seed": [
+            0.3834,
+            0.3938,
+            0.3523
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.7601,
+          "sd": 0.0061,
+          "per_seed": [
+            0.7669,
+            0.7578,
+            0.7554
+          ]
+        },
+        "flagged": {
+          "mean": 0.5052,
+          "sd": 0.0238,
+          "per_seed": [
+            0.5157,
+            0.522,
+            0.478
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.7042,
+          "sd": 0.0047,
+          "per_seed": [
+            0.7093,
+            0.7033,
+            0.7001
+          ]
+        },
+        "flagged": {
+          "mean": 0.4219,
+          "sd": 0.0239,
+          "per_seed": [
+            0.4271,
+            0.4427,
+            0.3958
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.5216,
+          "sd": 0.0391,
+          "per_seed": [
+            0.526,
+            0.4805,
+            0.5584
+          ]
+        }
+      }
+    }
+  }
+}
