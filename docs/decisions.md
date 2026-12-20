@@ -377,3 +377,8 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Redraws:** the changed version scores above the same version on 57% of the 154 pages (R1 63%). Matched AUC, clean, same / changed: 0.864 / 0.913 (R1 0.926 / 0.954).
 - **Reading:** damage in training buys robustness to greyscale and to the damage it saw, at a cost on clean pages, on unseen damage (screenshots) and in calibration. It is a trade-off, not a clear win.
 - **Consequence:** R4's design (which parts of R2 to keep, and how much damage) is to be agreed with the user before it runs.
+
+**D74. R2g: greyscale only (chosen by the user, 2026-12-20).** Config `configs/r2g_grey.json`: R1 (D69) plus 20% greyscale training images, nothing else. It tests whether R2's greyscale gain (D73) needs the JPEG, WebP and resize damage, which cost clean pages, screenshots and false alarms.
+- Same greyscale share as R2 (20%), so the two differ only in the other damage.
+- Greyscale is taken from the 512 px cache, as in R2 (D72), so the loader is as fast as R1's.
+- Compared with R1 and R2 on the main score, Ideogram clean, greyscale and screenshots, and genuine pages flagged.

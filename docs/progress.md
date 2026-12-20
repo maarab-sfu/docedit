@@ -168,7 +168,7 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 
 ## Open decisions
 
-- R4's design: how much of R2's damage to keep (D73).
+- R4's design waits for R2g (greyscale only, D74).
 
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.

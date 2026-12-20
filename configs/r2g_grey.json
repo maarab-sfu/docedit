@@ -1,0 +1,8 @@
+{
+  "name": "r2g",
+  "note": "R2g: R1 plus greyscale only. 20% of training images become greyscale, from the 512 px cache; no JPEG, WebP or resizing. Same mix for genuine and edited images (rule 8). Tests whether R2's greyscale gain needs the other damage. D74.",
+  "train": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "select_val": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "damage_p": 0.0,
+  "damage_grey_p": 0.2
+}

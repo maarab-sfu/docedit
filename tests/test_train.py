@@ -110,6 +110,8 @@ def test_sample_train_damage_mix():
     kinds = {re.sub(r"[\d.]+", "", n.removesuffix("+grey")) for n in names}
     assert kinds == {"jpeg", "webp", "resize", "resize+jpeg"}
     assert not any("screenshot" in n for n in names)  # held out (R2)
+    grey_only = {sample_train_damage(rng, 0.0, 0.2) for _ in range(200)}
+    assert grey_only == {"none", "grey"}  # R2g: greyscale, no other damage
     mixed = [sample_train_damage(rng, 0.5, 0.2) for _ in range(2000)]
     share_none = sum(n in ("none", "grey") for n in mixed) / len(mixed)
     assert 0.45 < share_none < 0.55
