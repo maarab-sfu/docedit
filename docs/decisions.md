@@ -347,3 +347,12 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Answer to the plan's question:** the detectors flag a field mainly because it was generated, not because its text changed. Redrawing a field with its own value is caught about as often as a real FLUX forgery. New text adds a small effect.
 - **Caveat:** DocTwin-Det trained on copies of 275 of these pages (genuine images from DocTwin's training table, D61), so its numbers here are optimistic. R0 and R1 never saw these pages.
 - **Consequence for R3:** "same" redraws carry the same trace as forgeries, so training on them labelled edited should change little. R3 against R3c still tests this, as planned. Both add to R0, as approved (D68), not to R1.
+
+**D71. R3 and R3c results (2026-12-20).** Files: `results/train/r3{,c}-s{0,1,2}.json`, `results/r3{,c}_val_damage.json`, `results/r3{,c}_redraw_val.json`. Both add redraws to R0 (D68): R3 adds 499 "same" redraws (5,966 images), R3c adds 482 "changed" redraws on the same training pages (5,949). The genuine twins were already in R0. Paused once between runs (no run was resumed mid-way). All runs clean; commits differ only in docs and results.
+- Best epochs: R3 38, 34, 36 (select-val AUC 0.941, 0.941, 0.944). R3c 34, 24, 38 (0.937, 0.940, 0.937); R3c seed 1 stopped early at epoch 34.
+- **Main score (Ideogram AUC, mean of 20 conditions):** R0 0.588 (0.585-0.591), **R3 0.586** (0.581-0.589), **R3c 0.596** (0.592-0.600).
+- Ideogram clean / grey: R0 0.619 / 0.585, R3 0.614 / 0.583, R3c 0.628 / 0.598.
+- Genuine pages flagged, v1, clean / worst damage: R0 13.2% / 17.3%, R3 12.7% / 16.3%, R3c 12.9% / 17.7%.
+- Validation redraws, clean, matched AUC same / changed: R0 0.886 / 0.939, R3 0.904 / 0.945, R3c 0.898 / 0.944.
+- **Reading:** same-text redraws as training signal do nothing for the unseen generator: R3 equals R0 within seed noise. R3c is a little higher than R0 and than R3 in every seed (+0.008), but the gain is small, about the size of R0's seed spread. It fits "more forgeries help a little", not "same-text redraws teach the model something".
+- **Consequence:** redraws are not carried into R4. R1's gain (D69) is much larger (+0.020), so a new generator and more data matter more than this signal. The redraw result stays as a finding about what the detector reads (D70).

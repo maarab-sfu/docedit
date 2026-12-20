@@ -7,8 +7,8 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c paused** (2026-12-19, 9:14 PM) between runs: R3 seeds 0-1 and R3c seed 0 trained. Left: R3c seed 1, R3 and R3c seed 2, then scoring.
-- Last updated: 2026-12-19, evening.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** Next: R2 (random damage in training), plan to be approved.
+- Last updated: 2026-12-20, morning.
 
 ## Steps so far
 
@@ -27,7 +27,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | Done (D69) |
 | R2 | + random damage in training | Waiting |
-| R3 | + redrawn fields (with control R3c) | Fields rendered and scored (D70); **training** |
+| R3 | + redrawn fields (with control R3c) | Done (D70, D71): no gain |
 | R4 | Combine what helps | Waiting |
 
 ## Motivation
@@ -118,6 +118,16 @@ Each field is redrawn twice by FLUX: once with its own text ("same"), once with 
 | R1 | 0.901 | 0.926 | 0.954 |
 
 A field redrawn with its *own* text is caught as often as a real forgery. On the same page, the changed version scores higher only 58-63% of the time (50% = text does not matter). So the models read generator traces, not content. A genuine field touched by a generator would be flagged too.
+
+**R3: redraws as training signal** (`r3_val_damage.json`, `r3c_val_damage.json`, D71)
+
+| | R0 | R3 (+ same text) | R3c (+ changed text) |
+|---|---|---|---|
+| Main score: Ideogram, mean of 20 conditions | 0.588 | 0.586 | 0.596 |
+| Ideogram clean / greyscale | 0.619 / 0.585 | 0.614 / 0.583 | 0.628 / 0.598 |
+| Genuine flagged, clean / worst damage | 13.2% / 17.3% | 12.7% / 16.3% | 12.9% / 17.7% |
+
+Same-text redraws change nothing. Changed-text redraws help a little, about as much as seed noise. Redraws are dropped from R4.
 
 ## Targets (confirmed 2026-12-18)
 

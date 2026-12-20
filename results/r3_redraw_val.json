@@ -1,0 +1,194 @@
+{
+  "what": "r3 on the validation redrawn fields (D68). auc = matched-twin AUC against the page's own genuine image; flagged = share with score > threshold. flux.2-klein is DocTwin's own forgery of the same field, for reference. Mean and sd over seeds.",
+  "reports": [
+    "r3-s0_redraw_val",
+    "r3-s1_redraw_val",
+    "r3-s2_redraw_val"
+  ],
+  "commits": [
+    "7b66bad3dbdfb7d18d7f15ff14cbd13753ce2bbe"
+  ],
+  "dirty": false,
+  "threshold": 0.5,
+  "doctwin_train_copy_pages": 275,
+  "conditions": [
+    "none",
+    "grey"
+  ],
+  "by_condition": {
+    "none": {
+      "genuine_flagged": {
+        "mean": 0.1083,
+        "sd": 0.0078,
+        "per_seed": [
+          0.1015,
+          0.1168,
+          0.1066
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.8893,
+          "sd": 0.0075,
+          "per_seed": [
+            0.8814,
+            0.8901,
+            0.8962
+          ]
+        },
+        "flagged": {
+          "mean": 0.7582,
+          "sd": 0.0158,
+          "per_seed": [
+            0.7409,
+            0.7617,
+            0.772
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.9447,
+          "sd": 0.0076,
+          "per_seed": [
+            0.9394,
+            0.9414,
+            0.9534
+          ]
+        },
+        "flagged": {
+          "mean": 0.8721,
+          "sd": 0.0284,
+          "per_seed": [
+            0.8428,
+            0.8742,
+            0.8994
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.9042,
+          "sd": 0.008,
+          "per_seed": [
+            0.9068,
+            0.8952,
+            0.9106
+          ]
+        },
+        "flagged": {
+          "mean": 0.7691,
+          "sd": 0.021,
+          "per_seed": [
+            0.75,
+            0.7656,
+            0.7917
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.5823,
+          "sd": 0.0417,
+          "per_seed": [
+            0.5519,
+            0.5649,
+            0.6299
+          ]
+        }
+      }
+    },
+    "grey": {
+      "genuine_flagged": {
+        "mean": 0.022,
+        "sd": 0.0029,
+        "per_seed": [
+          0.0203,
+          0.0254,
+          0.0203
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.6578,
+          "sd": 0.0024,
+          "per_seed": [
+            0.6584,
+            0.6599,
+            0.6552
+          ]
+        },
+        "flagged": {
+          "mean": 0.2055,
+          "sd": 0.0285,
+          "per_seed": [
+            0.2073,
+            0.2332,
+            0.1762
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.7475,
+          "sd": 0.0085,
+          "per_seed": [
+            0.7456,
+            0.7401,
+            0.7567
+          ]
+        },
+        "flagged": {
+          "mean": 0.392,
+          "sd": 0.0073,
+          "per_seed": [
+            0.3836,
+            0.3962,
+            0.3962
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.6899,
+          "sd": 0.0072,
+          "per_seed": [
+            0.6973,
+            0.6829,
+            0.6893
+          ]
+        },
+        "flagged": {
+          "mean": 0.2865,
+          "sd": 0.0138,
+          "per_seed": [
+            0.2969,
+            0.2917,
+            0.2708
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.6104,
+          "sd": 0.0112,
+          "per_seed": [
+            0.6234,
+            0.6039,
+            0.6039
+          ]
+        }
+      }
+    }
+  }
+}
