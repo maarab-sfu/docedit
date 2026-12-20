@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 (R1 + random damage in training, D72) is running**: 3 seeds, about 1.8 h each, then scoring.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 (R1 + random damage in training, D72) is running**: seeds 0 and 2 are trained and scored. Seed 1 crashed twice on memory; it is rerunning with 8 workers (done around 5 PM).
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
