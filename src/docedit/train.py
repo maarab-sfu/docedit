@@ -423,8 +423,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--cache-root", type=Path, default=CACHE_ROOT)
     ap.add_argument("--device", default=None)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="override the config's loader workers (memory only; D72)")  # fmt: skip
     args = ap.parse_args(argv)
     cfg = Config.load(args.config)
+    if args.workers is not None:
+        cfg.workers = args.workers  # saved with the config in the run record
     train(cfg, args.seed, args.manifest, args.runs, args.results, args.cache_root,
           args.device, args.resume)  # fmt: skip
 
