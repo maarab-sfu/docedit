@@ -209,6 +209,35 @@ def apply_damage(
     return img, tuple(total.box(b, img.size) for b in boxes)
 
 
+# --- random damage for training (R2) ----------------------------------------
+
+# Ranges cover the evaluation settings on purpose; screenshots are held out, so
+# validation shows how far the model carries over to damage it never saw.
+TRAIN_KINDS: tuple[str, ...] = ("jpeg", "webp", "resize", "resize+jpeg")
+
+
+def sample_train_damage(rng: random.Random, p: float, p_grey: float) -> str:
+    """A random damage name for one training image.
+
+    With probability ``p`` one of: JPEG (quality 50-95), WebP (50-90), resize
+    (0.50-0.95) or resize then JPEG. Then, independently, greyscale with
+    probability ``p_grey``. Drawn per image, from the same mix for genuine and
+    edited images, so the damage carries no label (rule 8).
+    """
+    steps: list[str] = []
+    if rng.random() < p:
+        kind = rng.choice(TRAIN_KINDS)
+        if kind in ("resize", "resize+jpeg"):
+            steps.append(f"resize{rng.randint(50, 95) / 100:.2f}")
+        if kind in ("jpeg", "resize+jpeg"):
+            steps.append(f"jpeg{rng.randint(50, 95)}")
+        if kind == "webp":
+            steps.append(f"webp{rng.randint(50, 90)}")
+    if rng.random() < p_grey:
+        steps.append("grey")
+    return "+".join(steps) or "none"
+
+
 # --- the evaluation set ------------------------------------------------------
 
 # Fixed before any model is scored (D51). Every score is reported for each of

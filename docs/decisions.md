@@ -356,3 +356,11 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - Validation redraws, clean, matched AUC same / changed: R0 0.886 / 0.939, R3 0.904 / 0.945, R3c 0.898 / 0.944.
 - **Reading:** same-text redraws as training signal do nothing for the unseen generator: R3 equals R0 within seed noise. R3c is a little higher than R0 and than R3 in every seed (+0.008), but the gain is small, about the size of R0's seed spread. It fits "more forgeries help a little", not "same-text redraws teach the model something".
 - **Consequence:** redraws are not carried into R4. R1's gain (D69) is much larger (+0.020), so a new generator and more data matter more than this signal. The redraw result stays as a finding about what the detector reads (D70).
+
+**D72. R2: random damage in training (approved 2026-12-20).** Config `configs/r2_damage.json`: R1 (D69) plus damage.
+- **Mix** (`damage.ops.sample_train_damage`): half the training images get one of JPEG (quality 50-95), WebP (50-90), resize (0.50-0.95) or resize then JPEG, chosen evenly. Independently, 20% get greyscale. Validation images used to pick the epoch are never damaged.
+- **Rule 8:** damage is drawn per image from one mix, whatever the label, so it carries no clue.
+- **Full size, as in evaluation:** the page is read at full size, damaged with the same `apply_damage` code that `evaluate.py` uses, then squashed to 512 px; boxes move with the page. JPEG on a 512 px copy would be a different damage. Greyscale alone uses the 512 px cache (greyscale and the squash commute to within rounding). With no damage, the loader returns the cached pixels exactly as before (tested), so R0-R3 are unaffected.
+- **Held out:** screenshots are never used in training, so the screenshot conditions show transfer to unseen damage.
+- **Caveat:** the other validation conditions (jpeg50-90, webp50-80, resize0.5-0.75) lie inside the training ranges. Part of any gain there is from having seen that damage.
+- **Speed:** WebP at full size takes about 480 ms per image, the others 50-90 ms. The loader gives 61 img/s with 12 workers (65 with 14), below the GPU's 82, so epochs take about 160 s. 12 workers leave a core for the training process.

@@ -92,3 +92,53 @@ def test_split_rows_joins_extra_manifests_and_keeps_shared_twins_once(tmp_path):
     rows = T.split_rows(main, "val", [str(extra)])
     assert len(rows) == (df["split"] == "val").sum()
     assert T.split_rows(main, "train", [str(extra)])["split"].eq("train").all()
+
+
+def test_sample_train_damage_mix():
+    import random
+
+    from docedit.damage.ops import parse, sample_train_damage
+
+    rng = random.Random(0)
+    assert {sample_train_damage(rng, 0.0, 0.0) for _ in range(50)} == {"none"}
+    names = [sample_train_damage(rng, 1.0, 1.0) for _ in range(400)]
+    assert all(n.endswith("grey") and n != "grey" for n in names)
+    for n in names:
+        parse(n)  # every name is valid
+    import re
+
+    kinds = {re.sub(r"[\d.]+", "", n.removesuffix("+grey")) for n in names}
+    assert kinds == {"jpeg", "webp", "resize", "resize+jpeg"}
+    assert not any("screenshot" in n for n in names)  # held out (R2)
+    mixed = [sample_train_damage(rng, 0.5, 0.2) for _ in range(2000)]
+    share_none = sum(n in ("none", "grey") for n in mixed) / len(mixed)
+    assert 0.45 < share_none < 0.55
+
+
+def test_damaged_pages_keep_their_mask_and_undamaged_pages_match_the_cache(tmp_path):
+    import numpy as np
+    from PIL import Image
+
+    manifest = _manifest(tmp_path)
+    rows = pd.read_parquet(manifest)
+    rows = rows[rows["split"] == "train"].reset_index(drop=True)
+    build_cache(rows, tmp_path, size=64, root=tmp_path / "cache", workers=1)
+    base = dict(name="t", train={}, select_val={}, img_size=64, hflip=0.0, vflip=0.0)
+
+    plain = T.CachedPages(rows, T.Config(**base), train=True, root=tmp_path / "cache",
+                          data_root=tmp_path)  # fmt: skip
+    x, _, _ = plain[0]
+    with Image.open(cache_path(tmp_path / "cache", 64, rows.sha256[0])) as im:
+        ref = np.asarray(im.convert("RGB"), np.float32) / 255.0
+    ref = (ref.transpose(2, 0, 1) - plain.mean) / plain.std
+    assert np.allclose(x.numpy(), ref)
+
+    cfg = T.Config(**base, damage_p=1.0, damage_grey_p=1.0)
+    ds = T.CachedPages(rows, cfg, train=True, root=tmp_path / "cache", data_root=tmp_path)
+    for i, r in rows.iterrows():
+        x, m, y = ds[i]
+        assert x.shape == (3, 64, 64)
+        assert float(y) == float(r["label"] == "edited")
+        assert (m.sum() > 0) == (r["label"] == "edited")
+        assert np.allclose(x[0].numpy() * plain.std[0], x[1].numpy() * plain.std[1]
+                           + (plain.mean[1] - plain.mean[0]), atol=1e-4)  # fmt: skip

@@ -38,6 +38,7 @@ from sklearn.metrics import roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
+from docedit.damage.ops import apply_damage, sample_train_damage
 from docedit.data.cache import CACHE_ROOT, cache_path
 from docedit.data.manifest import manifest_digest, parse_boxes
 from docedit.data.splits import load_split
@@ -71,6 +72,10 @@ class Config:
     extra: dict = field(default_factory=dict)
     # More manifests whose train/val rows join splits.parquet (e.g. redraws, D68)
     extra_manifests: list[str] = field(default_factory=list)
+    # Random damage in training (R2): share of images damaged, and of greyscale
+    # copies. Damage is applied at full size, before squashing, as in evaluate.py.
+    damage_p: float = 0.0
+    damage_grey_p: float = 0.0
 
     @classmethod
     def load(cls, path: Path) -> Config:
@@ -126,9 +131,16 @@ def box_mask(boxes, width: int, height: int, size: int) -> np.ndarray:
 
 
 class CachedPages(Dataset):
-    """(image, mask, label) from the squashed cache."""
+    """(image, mask, label) from the squashed cache, or from the full page when damaged."""
 
-    def __init__(self, rows: pd.DataFrame, cfg: Config, train: bool, root: Path = CACHE_ROOT):
+    def __init__(
+        self,
+        rows: pd.DataFrame,
+        cfg: Config,
+        train: bool,
+        root: Path = CACHE_ROOT,
+        data_root: Path = Path("data"),
+    ):
         self.items = [
             (
                 str(cache_path(root, cfg.img_size, r.sha256)),
@@ -136,23 +148,43 @@ class CachedPages(Dataset):
                 int(r.width),
                 int(r.height),
                 float(r.label == "edited"),
+                str(Path(data_root) / r.path),
+                r.page_id,
             )
             for r in rows.itertuples()
         ]
         self.size, self.train = cfg.img_size, train
         self.hflip, self.vflip = cfg.hflip, cfg.vflip
+        self.damage_p, self.grey_p = cfg.damage_p, cfg.damage_grey_p
         self.mean = np.asarray(IMAGENET_MEAN, np.float32)[:, None, None]
         self.std = np.asarray(IMAGENET_STD, np.float32)[:, None, None]
 
     def __len__(self) -> int:
         return len(self.items)
 
+    def _load(self, i: int) -> tuple[Image.Image, tuple, int, int]:
+        """The squashed page, its boxes and the size they refer to."""
+        path, boxes, w, h, _, full, page_id = self.items[i]
+        name = "none"
+        if self.train and (self.damage_p or self.grey_p):
+            name = sample_train_damage(random, self.damage_p, self.grey_p)
+        if name in ("none", "grey"):
+            # Greyscale then squash equals squash then greyscale to within rounding.
+            with Image.open(path) as im:
+                img = im.convert("L" if name == "grey" else "RGB").convert("RGB")
+            return img, boxes, w, h
+        with Image.open(full) as im:
+            img = im.convert("RGB")
+        img, boxes = apply_damage(img, boxes, name, page_id)
+        w, h = img.size
+        return img.resize((self.size, self.size), Image.BILINEAR), boxes, w, h
+
     def __getitem__(self, i: int):
-        path, boxes, w, h, label = self.items[i]
-        with Image.open(path) as im:
-            img = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+        label = self.items[i][4]
+        im, boxes, w, h = self._load(i)
+        img = np.asarray(im, dtype=np.float32) / 255.0
         if img.shape[:2] != (self.size, self.size):
-            raise ValueError(f"{path} is {img.shape}, not {self.size} px")
+            raise ValueError(f"{self.items[i][0]} is {img.shape}, not {self.size} px")
         mask = box_mask(boxes, w, h, self.size) if boxes else np.zeros((self.size,) * 2, bool)
         if self.train:
             if random.random() < self.hflip:
@@ -249,6 +281,7 @@ def train(
     cache_root: Path = CACHE_ROOT,
     device: str | None = None,
     resume: bool = False,
+    data_root: Path = Path("data"),
 ) -> dict:
     git = _git()  # read before anything is written
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -259,7 +292,7 @@ def train(
 
     tr_rows = select_rows(split_rows(manifest, "train", cfg.extra_manifests), cfg.train)
     va_rows = select_rows(split_rows(manifest, "val", cfg.extra_manifests), cfg.select_val)
-    tr = CachedPages(tr_rows, cfg, train=True, root=cache_root)
+    tr = CachedPages(tr_rows, cfg, train=True, root=cache_root, data_root=data_root)
     va = CachedPages(va_rows, cfg, train=False, root=cache_root)
     gen = torch.Generator().manual_seed(seed)
     kw = dict(num_workers=cfg.workers, pin_memory=device != "cpu",

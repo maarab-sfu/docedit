@@ -1,0 +1,9 @@
+{
+  "name": "r2",
+  "note": "R2: R1 plus random damage in training. Half the images get JPEG 50-95, WebP 50-90, resize 0.50-0.95 or resize then JPEG, at full size before squashing; 20% get greyscale. Screenshots held out. Same mix for genuine and edited images (rule 8). 12 loader workers for the full-size decoding. D72.",
+  "train": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "select_val": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "damage_p": 0.5,
+  "damage_grey_p": 0.2,
+  "workers": 12
+}
