@@ -6,10 +6,9 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
-- **Week 2.** R0 done (D65). **R1 (+ Gemini) is running**: seed 0 trained; seeds 1 and 2 about 2.5 h, then about 1 h 45 min scoring.
-- Redraw timing test done (D67): 0.7 s per render, 40 of 40 pass DocTwin's checks. Plan approved with exact text matching (D68). Renders run after R1.
-- **Waiting on you:** which FLUX.2-klein to download for redrawn fields (see "Open decisions").
-- Last updated: 2026-12-18, evening.
+- **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
+- Redraw plan approved (D68). **Rendering the 1,400 redrawn fields now**, then scoring the 200 test redraws, then R3 and R3c.
+- Last updated: 2026-12-19, evening.
 
 ## Steps so far
 
@@ -26,9 +25,9 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | — | Confirm targets | Done |
 | Week 2 | Train a stronger detector | **In progress** |
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
-| R1 | + Gemini forgeries | **Running** |
+| R1 | + Gemini forgeries | Done (D69) |
 | R2 | + random damage in training | Waiting |
-| R3 | + redrawn fields (with control R3c) | Ready; renders run after R1 (D68) |
+| R3 | + redrawn fields (with control R3c) | **Rendering fields** (D68) |
 | R4 | Combine what helps | Waiting |
 
 ## Motivation
@@ -94,6 +93,19 @@ Not a gain: this is the paper's own model on a smaller test set. Without DocILE 
 | Genuine pages flagged, worst damage | 9.9% | 17.3% |
 
 R0 trained on about a fifth of DocTwin-Det's data: 78% of DocTwin-Train is DocILE, which we do not have. R0 is the baseline from now on, because R1 to R3 share its data.
+
+**R1 (+ Gemini) vs R0, validation, AIForge-Doc v1** (`r1_val_damage.json`, `r0_val_damage.json`)
+
+| | R0 | R1 |
+|---|---|---|
+| Main score: Ideogram AUC, mean of 20 conditions | 0.588 | **0.608** |
+| Ideogram AUC, clean | 0.619 | 0.684 |
+| Ideogram AUC, greyscale | 0.585 | 0.586 |
+| Gemini AUC, clean / greyscale | 0.619 / 0.544 | 0.968 / 0.545 |
+| Genuine pages flagged, clean | 13.2% | 6.4% |
+| Genuine pages flagged, worst damage | 17.3% | 6.9% |
+
+Every R1 seed beats every R0 seed. But R1 adds a generator and 79% more images at once, so we cannot say which helped. The model sees Gemini edits almost perfectly in colour and not at all in grey: it learns colour traces. R1 is the baseline for R2 and R3.
 
 ## Targets (confirmed 2026-12-18)
 

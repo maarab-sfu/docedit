@@ -320,3 +320,13 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Manifest:** `python -m docedit.data.redraws` builds `data/manifests/redraws.parquet` from the render logs. Renders are `doctwin` rows with generator `flux.2-klein-4b-same` or `flux.2-klein-4b-changed`, paired with the page's untouched genuine image. Validation pages also carry DocTwin's own F2 forgery of the same field as a reference cell. Test pages are refused. `splits.parquet` and the test lock are not touched.
 - **Training:** a config can list `extra_manifests`. Their rows join `splits.parquet` by split, and a twin shared by both is kept once. R3 (`configs/r3_redraw_same.json`) and its control R3c (`configs/r3c_redraw_changed.json`) choose epochs on R0's validation pages, so the 200 validation redraws are never seen during a run.
 - The renderer stays in `private/` (git-ignored). The repo has only the manifest builder, which makes no images.
+
+**D69. R1 (+ Gemini) results (2026-12-19).** Files: `results/train/r1-s{0,1,2}.json`, `results/r1-s{0,1,2}_val_dev.json`, `results/r1_val_damage.json`. Same recipe as R0 (D64). Training adds AIForge-Doc v1 Gemini forgeries and their genuine pages: 9,801 images, 3,764 pages (R0: 5,467). Epochs chosen on validation pages of FLUX and Gemini only; Ideogram never seen.
+- Best epochs 22, 38, 38. Seed 0 stopped early at epoch 33. Select-val AUC 0.946, 0.955, 0.955.
+- **Main score (Ideogram AUC, mean of 20 conditions): 0.608** (seeds 0.597, 0.610, 0.619). R0: 0.588 (0.585 to 0.591). Every R1 seed is above every R0 seed.
+- Ideogram clean 0.684 (R0 0.619). Ideogram greyscale 0.586 (R0 0.585): **no gain on greyscale.**
+- Gemini: 0.968 clean, but 0.545 on greyscale and 0.741 averaged over the 20 conditions. The model learned Gemini's colour trace, which damage and greyscale remove.
+- Genuine pages flagged at threshold 0.5, v1: 6.4% clean (R0 13.2%), worst damage 6.9% (screenshot; R0 17.3%, webp80). DocTwin: 7.5% clean, worst 8.0%.
+- **Caveat:** R1 changes two things at once, a new generator and 79% more images. It does not show which one helped.
+- Seeds ran on three commits (1d2f5ff, 23c8d36, 2f79214). The changes between them touch only redraw code and the optional `extra_manifests` key, which R1 does not use. All three train on the same rows (digest `f30ad908...`) and none was dirty.
+- **Consequence:** R1 becomes the baseline for R2 and R3. Greyscale stays the main weakness (target 0.65).
