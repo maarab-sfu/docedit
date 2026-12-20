@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c are training now.**
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c paused** (2026-12-19, 9:14 PM) between runs: R3 seeds 0-1 and R3c seed 0 trained. Left: R3c seed 1, R3 and R3c seed 2, then scoring.
 - Last updated: 2026-12-19, evening.
 
 ## Steps so far
