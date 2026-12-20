@@ -68,6 +68,9 @@ class Config:
     hflip: float = 0.5
     vflip: float = 0.1
     workers: int = 8
+    # Loader workers for the select-val pages; None means the same as ``workers``.
+    # Each worker costs Windows a few GB of commit, so R2 keeps this small (D72).
+    val_workers: int | None = None
     note: str = ""
     extra: dict = field(default_factory=dict)
     # More manifests whose train/val rows join splits.parquet (e.g. redraws, D68)
@@ -295,12 +298,17 @@ def train(
     tr = CachedPages(tr_rows, cfg, train=True, root=cache_root, data_root=data_root)
     va = CachedPages(va_rows, cfg, train=False, root=cache_root)
     gen = torch.Generator().manual_seed(seed)
-    kw = dict(num_workers=cfg.workers, pin_memory=device != "cpu",
-              persistent_workers=cfg.workers > 0, worker_init_fn=_worker_seed)  # fmt: skip
+
+    def kw(n: int) -> dict:
+        return dict(num_workers=n, pin_memory=device != "cpu", persistent_workers=n > 0,
+                    worker_init_fn=_worker_seed)  # fmt: skip
+
+    n_val = cfg.workers if cfg.val_workers is None else cfg.val_workers
     tr_loader = DataLoader(
-        tr, batch_size=cfg.batch_size, shuffle=True, drop_last=True, generator=gen, **kw
-    )
-    va_loader = DataLoader(va, batch_size=cfg.batch_size, shuffle=False, **kw)
+        tr, batch_size=cfg.batch_size, shuffle=True, drop_last=True, generator=gen,
+        **kw(cfg.workers),
+    )  # fmt: skip
+    va_loader = DataLoader(va, batch_size=cfg.batch_size, shuffle=False, **kw(n_val))
     print(f"[{run_name}] train {len(tr)} images, select-val {len(va)} images, device {device}")
 
     # channels_last: same maths, about 25% faster for EfficientNet in bf16 (D64)
