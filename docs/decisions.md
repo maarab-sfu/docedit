@@ -382,3 +382,21 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - Same greyscale share as R2 (20%), so the two differ only in the other damage.
 - Greyscale is taken from the 512 px cache, as in R2 (D72), so the loader is as fast as R1's.
 - Compared with R1 and R2 on the main score, Ideogram clean, greyscale and screenshots, and genuine pages flagged.
+
+**D75. R2g (greyscale only) results, and models compared at the same false-alarm rate (2026-12-21).** Files: `results/train/r2g-s{0,1,2}.json`, `results/r2g_val_damage.json`, `results/r2g_redraw_val.json`, `results/compare_r0_r1_r2_r2g_val.json` (`python -m docedit.summarize compare --models r0 r1 r2 r2g`). Same rows as R1 (digest `f30ad908...`), all runs clean, best epochs 36, 37, 39. Paused between seeds 1 and 2; no run was resumed partway.
+- **Main score 0.634** (seeds 0.639, 0.636, 0.626). R1 0.608, R2 0.642. Paired differences, 95% interval by page: R2g minus R1 +0.025 (0.010 to 0.040); R2 minus R1 +0.034 (0.015 to 0.052); R2g minus R2 -0.009 (-0.021 to 0.003), so R2 and R2g are not clearly different on this score.
+- **Greyscale needs only greyscale copies.** Ideogram grey 0.655 (R2 0.648, R1 0.586).
+- **Compression needs the other damage.** Ideogram jpeg50: R2 0.641, R2g 0.616, R1 0.604.
+- **D73 blamed the wrong part.** It put the screenshot and clean losses on the damage mix. R2g has no such damage and loses the same: screenshots 0.650 (R1 0.690, R2 0.641), clean 0.651 (R1 0.684, R2 0.663). So these losses come with the greyscale copies.
+- **False alarms at threshold 0.5:** v1 clean 10.7%, worst 38.3% (screenshot+grey). R2: 12.3% and 32.1%.
+- **Why a second comparison:** 0.5 is not the final threshold, and R1 flags few greyscale pages partly because it flags few greyscale edits either. So each model's threshold is set to flag at most 5% of genuine pages, and we count the Ideogram edits it finds (mean of 20 conditions):
+
+| Threshold set for 5% flagged on | R0 | R1 | R2 | R2g |
+|---|---|---|---|---|
+| Clean pages: edits found | 13.8% | 15.5% | 21.1% | 20.8% |
+| Clean pages: worst condition flagged | 6.5% | 5.6% | 12.2% | 20.9% |
+| Worst condition: edits found | 12.7% | 15.0% | **18.2%** | 11.8% |
+
+- **Reading:** R2 is the best of the four when the false-alarm target must hold in every condition. R2g pays more for screenshots. All four miss most Ideogram edits at 5% false alarms.
+- **Caveat:** the thresholds are set on the same pages they are scored on, so this compares models and is not a final result.
+- **Consequence:** R2 already contains everything that helped (Gemini, damage, greyscale), so it is the R4 candidate. Its weak spot is screenshots. Whether to add screenshots to training is the user's choice, because it ends their use as damage never seen in training (D72).

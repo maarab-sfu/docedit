@@ -86,3 +86,34 @@ def test_redraw_summary_gives_auc_and_share_flagged_per_version(tmp_path):
     assert row["genuine_flagged"]["mean"] == 0.5
     assert row["paired"]["n_pages"] == 1
     assert row["paired"]["changed_above_same"]["per_seed"] == [0.0, 1.0, 1.0]
+
+
+def test_compare_uses_matched_false_alarm_rates_and_paired_pages(tmp_path):
+    import pandas as pd
+
+    def write(model, shift, edit):
+        for seed in (0, 1, 2):
+            rows = []
+            for cond in ("none", "grey"):
+                for i in range(20):
+                    base = dict(page_id=f"p{i}", group=f"p{i}", damage=cond, source_damage="none")
+                    real = i / 100 + (shift if cond == "grey" else 0)
+                    rows.append(dict(base, image_id=f"g{i}", twin_id=None, generator=None,
+                                     label="genuine", score=real))
+                    rows.append(dict(base, image_id=f"e{i}", twin_id=f"g{i}", label="edited",
+                                     generator="ideogram-v2", score=edit))  # fmt: skip
+            pd.DataFrame(rows).to_parquet(tmp_path / f"{model}-s{seed}_val_dev_scores.parquet")
+
+    write("a", 0.0, 0.9)  # every edit above every genuine page
+    write("b", 0.5, 0.4)  # greyscale pushes genuine pages above the edits
+    out = S.compare(tmp_path, ["a", "b"], draws=50)
+    a, b = out["models"]["a"], out["models"]["b"]
+    assert a["main_score"] == 1.0
+    assert a["main_score_ci"] == [1.0, 1.0]
+    assert b["main_score"] == 0.5  # 1 on clean, 0 on greyscale
+    assert out["differences"]["b minus a"] == {"diff": -0.5, "ci": [-0.5, -0.5]}
+    ops = b["threshold_for_0.05_flagged_on"]
+    assert ops["clean"]["found_mean"]["mean"] == 1.0
+    assert ops["clean"]["flagged_worst"]["mean"] == 1.0
+    assert ops["worst"]["found_mean"]["mean"] == 0.0
+    assert ops["worst"]["flagged_worst"]["mean"] <= 0.05

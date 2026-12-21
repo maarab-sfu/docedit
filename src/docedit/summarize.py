@@ -10,6 +10,10 @@ arXiv 2612.17277v1, Table 5 (page 19), "mean of three seeds".
 ``damage``: one model's validation scores under every damage condition, per
 dataset: share of genuine pages flagged, macro AUC and AUC per generator, as
 mean and sd over seeds (rules 6 and 7). Reads ``{model}-s{seed}_val_dev.json``.
+
+``compare``: several models side by side on validation (D75): the main score
+with an interval, differences between models, and the share of edits found when
+each model's threshold is set to the same false-alarm rate.
 """
 
 from __future__ import annotations
@@ -220,12 +224,122 @@ def redraw(results: Path, model: str, seeds: tuple[int, ...] = (0, 1, 2)) -> dic
     }
 
 
+def _win_matrix(f, generator: str) -> tuple[np.ndarray, list[str]]:
+    """Edits (rows) against matched genuine twins (columns): 1 win, 0.5 tie. Plus groups."""
+    e = f[f["generator"] == generator].sort_values("image_id")
+    twin = f.set_index("image_id")["score"].reindex(e["twin_id"]).to_numpy()
+    if np.isnan(twin).any():
+        raise ValueError(f"{generator}: an edit has no scored twin")
+    x = e["score"].to_numpy()[:, None]
+    return (x > twin) + 0.5 * (x == twin), list(e["group"])
+
+
+def compare(
+    results: Path,
+    models: list[str],
+    seeds: tuple[int, ...] = (0, 1, 2),
+    generator: str = "ideogram-v2",
+    max_flagged: float = 0.05,
+    draws: int = 2000,
+) -> dict:
+    """Main score with intervals, and edits found at a matched false-alarm rate (D75).
+
+    One bootstrap draw picks the same pages for every model, seed and condition,
+    so differences between models are paired by page.
+    """
+    import pandas as pd
+
+    table, main_draws, conditions, order, counts = {}, {}, None, None, None
+    for m in models:
+        points, boot = [], []
+        ops: dict = {"clean": [], "worst": []}
+        for s in seeds:
+            df = pd.read_parquet(results / f"{m}-s{s}_val_dev_scores.parquet")
+            conds = list(df["damage"].unique())
+            conditions = conditions or conds
+            if conds != conditions:
+                raise ValueError(f"{m}-s{s}: not scored on the same conditions")
+            frames = {c: df[df["damage"] == c] for c in conds}
+            for f in frames.values():
+                wins, groups = _win_matrix(f, generator)
+                if order is None:
+                    order = groups
+                    pages, idx = np.unique(groups, return_inverse=True)
+                    n = len(pages)
+                    counts = np.random.default_rng(0).multinomial(n, np.ones(n) / n, draws)
+                    counts = counts[:, idx].astype(float)
+                if groups != order:
+                    raise ValueError(f"{m}-s{s}: not scored on the same edits")
+                points.append(wins.mean())
+                boot.append(((counts @ wins) * counts).sum(1) / counts.sum(1) ** 2)
+            real = {
+                c: f.loc[(f["label"] == "genuine") & (f["source_damage"] == "none"), "score"]
+                for c, f in frames.items()
+            }
+            limit = {c: np.quantile(r, 1 - max_flagged, method="higher") for c, r in real.items()}
+            for name, thr in (("clean", limit["none"]), ("worst", max(limit.values()))):
+                found = {
+                    c: float((f.loc[f["generator"] == generator, "score"] > thr).mean())
+                    for c, f in frames.items()
+                }
+                flagged = {c: float((r > thr).mean()) for c, r in real.items()}
+                ops[name].append({
+                    "threshold": float(thr),
+                    "found_clean": found["none"],
+                    "found_grey": found["grey"],
+                    "found_mean": float(np.mean(list(found.values()))),
+                    "flagged_clean": flagged["none"],
+                    "flagged_worst": max(flagged.values()),
+                })  # fmt: skip
+        main_draws[m] = np.mean(boot, axis=0)
+        per_seed = np.reshape(points, (len(seeds), -1)).mean(1)
+        table[m] = {
+            "main_score": round(float(np.mean(points)), 4),
+            "main_score_per_seed": [round(float(v), 4) for v in per_seed],
+            "main_score_ci": [
+                round(float(v), 4) for v in np.percentile(main_draws[m], [2.5, 97.5])
+            ],
+            f"threshold_for_{max_flagged:g}_flagged_on": {
+                name: {k: _stats(rows, lambda r, k=k: r[k]) for k in rows[0]}
+                for name, rows in ops.items()
+            },
+        }
+    diffs = {}
+    for i, a in enumerate(models):
+        for b in models[i + 1 :]:
+            lo, hi = np.percentile(main_draws[b] - main_draws[a], [2.5, 97.5])
+            diffs[f"{b} minus {a}"] = {
+                "diff": round(table[b]["main_score"] - table[a]["main_score"], 4),
+                "ci": [round(float(lo), 4), round(float(hi), 4)],
+            }
+    return {
+        "what": f"Models compared on validation (D75). Main score: {generator} matched AUC, mean "
+        "over the conditions and seeds. Intervals: 95%, resampled by page, same pages for every "
+        "model; they do not include seed noise. found = share of the generator's edits above the "
+        "threshold; flagged = share of untouched genuine pages, both datasets pooled. The "
+        "threshold is set per seed on these same pages, on clean pages or on the worst "
+        "condition, so this compares models and is not a final result.",
+        "conditions": conditions,
+        "models": table,
+        "differences": diffs,
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["rule4", "damage", "redraw"])
+    ap.add_argument("what", choices=["rule4", "damage", "redraw", "compare"])
     ap.add_argument("--results", type=Path, default=Path("results"))
     ap.add_argument("--model", default="doctwin-det", help="for damage and redraw")
+    ap.add_argument("--models", nargs="+", help="for compare")
     args = ap.parse_args(argv)
+    if args.what == "compare":
+        if not args.models:
+            ap.error("compare needs --models")
+        out = compare(args.results, args.models)
+        path = args.results / f"compare_{'_'.join(args.models)}_val.json"
+        path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"-> {path}")
+        return
     if args.what == "redraw":
         out = redraw(args.results, args.model)
         path = args.results / f"{args.model}_redraw_val.json"

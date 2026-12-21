@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. R4 design waits for your choice.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. R4 design waits for your choice.
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
@@ -27,6 +27,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | Done (D69) |
 | R2 | + random damage in training | Done (D73): trade-off |
+| R2g | + greyscale copies only | Done (D75): explains the greyscale gain |
 | R3 | + redrawn fields (with control R3c) | Done (D70, D71): no gain |
 | R4 | Combine what helps | Waiting |
 
@@ -143,6 +144,17 @@ Half of the training images get JPEG, WebP or resizing, and 20% are made greysca
 
 Every R2 seed beats every R1 seed on the main score, and greyscale nearly reaches its target. But the model is worse on clean pages and on screenshots, which it never trained on, and it flags far more genuine pages. It is a trade-off.
 
+**R2g: greyscale copies only** (`r2g_val_damage.json`, `compare_r0_r1_r2_r2g_val.json`, D75)
+
+| | R1 | R2 | R2g |
+|---|---|---|---|
+| Main score (95% interval) | 0.608 (0.587-0.632) | **0.642** (0.613-0.672) | 0.634 (0.606-0.663) |
+| Ideogram clean / greyscale | 0.684 / 0.586 | 0.663 / 0.648 | 0.651 / 0.655 |
+| Ideogram screenshot | 0.690 | 0.641 | 0.650 |
+| Edits found when at most 5% of genuine pages are flagged in every condition | 15.0% | **18.2%** | 11.8% |
+
+The greyscale gain needs only greyscale copies. The losses on clean pages and screenshots come with them too, not with the other damage. JPEG, WebP and resizing help on compressed pages and reduce false alarms on screenshots. All models still miss most Ideogram edits at 5% false alarms.
+
 ## Targets (confirmed 2026-12-18)
 
 Measured once on the locked test, DocTwin-Bench without DocILE, at the frozen threshold.
@@ -168,7 +180,7 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 
 ## Open decisions
 
-- R4's design waits for R2g (greyscale only, D74). Paused after seed 1 (seeds 0 and 1 trained and scored); seed 2 starts fresh on resume.
+- R4's design: R2 as it is, or R2 with screenshots added to training (D75).
 
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.
