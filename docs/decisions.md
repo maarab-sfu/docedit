@@ -400,3 +400,10 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Reading:** R2 is the best of the four when the false-alarm target must hold in every condition. R2g pays more for screenshots. All four miss most Ideogram edits at 5% false alarms.
 - **Caveat:** the thresholds are set on the same pages they are scored on, so this compares models and is not a final result.
 - **Consequence:** R2 already contains everything that helped (Gemini, damage, greyscale), so it is the R4 candidate. Its weak spot is screenshots. Whether to add screenshots to training is the user's choice, because it ends their use as damage never seen in training (D72).
+
+**D76. R4: R2 plus screenshots in training (approved by the user, 2026-12-21).** Config `configs/r4_screenshot.json`. R2 is the best model so far and already holds everything that helped (D75). Screenshots cause its worst false alarms, and the 5% target covers them.
+- **One change from R2:** screenshots join JPEG, WebP, resize and resize+JPEG as a fifth kind, chosen evenly. The damaged share stays 50%, so about 10% of training images are screenshots and each other kind falls from 12.5% to 10%. Greyscale stays at 20%.
+- **A new layout each time.** Evaluation fixes one screenshot layout per page. In training that would show the same screenshot of a page in every epoch, so the layout is drawn anew. R0-R3 and R2g are not affected.
+- **Cost:** screenshots stop being damage the model never saw. Training and validation use the same simulator, so a gain on screenshots shows it learned this simulation, not that it handles real screenshots. The phone photos (week 3) take over as the unseen-damage test.
+- **Judged against R2** on the main score, on genuine pages flagged, and on edits found at a matched false-alarm rate (D75). If it does not beat R2, R2 is kept.
+- 8 loader workers for all seeds, because of the memory crashes with 12 (D72).

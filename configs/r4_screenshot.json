@@ -1,0 +1,11 @@
+{
+  "name": "r4",
+  "note": "R4: R2 plus screenshots as a fifth kind of training damage, chosen evenly, with a new layout each time. 50% of images damaged, 20% greyscale, as in R2. Same mix for genuine and edited images (rule 8). 8 loader workers for memory (D72). D76.",
+  "train": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "select_val": {"doctwin": ["flux.2-klein"], "aiforge-v1": ["gemini-2.5-flash-image"]},
+  "damage_p": 0.5,
+  "damage_grey_p": 0.2,
+  "damage_kinds": ["jpeg", "webp", "resize", "resize+jpeg", "screenshot"],
+  "workers": 8,
+  "val_workers": 2
+}

@@ -38,7 +38,7 @@ from sklearn.metrics import roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from docedit.damage.ops import apply_damage, sample_train_damage
+from docedit.damage.ops import TRAIN_KINDS, apply_damage, sample_train_damage
 from docedit.data.cache import CACHE_ROOT, cache_path
 from docedit.data.manifest import manifest_digest, parse_boxes
 from docedit.data.splits import load_split
@@ -79,6 +79,7 @@ class Config:
     # copies. Damage is applied at full size, before squashing, as in evaluate.py.
     damage_p: float = 0.0
     damage_grey_p: float = 0.0
+    damage_kinds: list[str] = field(default_factory=lambda: list(TRAIN_KINDS))
 
     @classmethod
     def load(cls, path: Path) -> Config:
@@ -87,6 +88,9 @@ class Config:
         unknown = set(raw) - known
         if unknown:
             raise ValueError(f"{path}: unknown keys {sorted(unknown)}")
+        bad = set(raw.get("damage_kinds", [])) - {*TRAIN_KINDS, "screenshot"}
+        if bad:
+            raise ValueError(f"{path}: unknown damage_kinds {sorted(bad)}")
         return cls(**raw)
 
 
@@ -159,6 +163,7 @@ class CachedPages(Dataset):
         self.size, self.train = cfg.img_size, train
         self.hflip, self.vflip = cfg.hflip, cfg.vflip
         self.damage_p, self.grey_p = cfg.damage_p, cfg.damage_grey_p
+        self.kinds = tuple(cfg.damage_kinds)
         self.mean = np.asarray(IMAGENET_MEAN, np.float32)[:, None, None]
         self.std = np.asarray(IMAGENET_STD, np.float32)[:, None, None]
 
@@ -170,7 +175,7 @@ class CachedPages(Dataset):
         path, boxes, w, h, _, full, page_id = self.items[i]
         name = "none"
         if self.train and (self.damage_p or self.grey_p):
-            name = sample_train_damage(random, self.damage_p, self.grey_p)
+            name = sample_train_damage(random, self.damage_p, self.grey_p, self.kinds)
         if name in ("none", "grey"):
             # Greyscale then squash equals squash then greyscale to within rounding.
             with Image.open(path) as im:
@@ -178,6 +183,10 @@ class CachedPages(Dataset):
             return img, boxes, w, h
         with Image.open(full) as im:
             img = im.convert("RGB")
+        if "screenshot" in name:
+            # Evaluation fixes one layout per page. Training draws a new one each time,
+            # or the model would see the same screenshot of a page in every epoch (D76).
+            page_id = f"{page_id}|{random.getrandbits(64)}"
         img, boxes = apply_damage(img, boxes, name, page_id)
         w, h = img.size
         return img.resize((self.size, self.size), Image.BILINEAR), boxes, w, h

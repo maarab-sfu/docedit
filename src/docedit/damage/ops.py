@@ -209,30 +209,35 @@ def apply_damage(
     return img, tuple(total.box(b, img.size) for b in boxes)
 
 
-# --- random damage for training (R2) ----------------------------------------
+# --- random damage for training (R2, R4) ------------------------------------
 
-# Ranges cover the evaluation settings on purpose; screenshots are held out, so
-# validation shows how far the model carries over to damage it never saw.
+# Ranges cover the evaluation settings on purpose. The default leaves screenshots
+# out, so R2 shows how far the model carries over to damage it never saw. R4 adds
+# "screenshot" through its config (D76).
 TRAIN_KINDS: tuple[str, ...] = ("jpeg", "webp", "resize", "resize+jpeg")
 
 
-def sample_train_damage(rng: random.Random, p: float, p_grey: float) -> str:
+def sample_train_damage(
+    rng: random.Random, p: float, p_grey: float, kinds: tuple[str, ...] = TRAIN_KINDS
+) -> str:
     """A random damage name for one training image.
 
-    With probability ``p`` one of: JPEG (quality 50-95), WebP (50-90), resize
-    (0.50-0.95) or resize then JPEG. Then, independently, greyscale with
-    probability ``p_grey``. Drawn per image, from the same mix for genuine and
-    edited images, so the damage carries no label (rule 8).
+    With probability ``p`` one of ``kinds``, chosen evenly: JPEG (quality 50-95),
+    WebP (50-90), resize (0.50-0.95), resize then JPEG, or a screenshot. Then,
+    independently, greyscale with probability ``p_grey``. Drawn per image, from the
+    same mix for genuine and edited images, so the damage carries no label (rule 8).
     """
     steps: list[str] = []
     if rng.random() < p:
-        kind = rng.choice(TRAIN_KINDS)
+        kind = rng.choice(kinds)
         if kind in ("resize", "resize+jpeg"):
             steps.append(f"resize{rng.randint(50, 95) / 100:.2f}")
         if kind in ("jpeg", "resize+jpeg"):
             steps.append(f"jpeg{rng.randint(50, 95)}")
         if kind == "webp":
             steps.append(f"webp{rng.randint(50, 90)}")
+        if kind == "screenshot":
+            steps.append("screenshot")
     if rng.random() < p_grey:
         steps.append("grey")
     return "+".join(steps) or "none"

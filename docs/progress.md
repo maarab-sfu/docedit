@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. R4 design waits for your choice.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training, D76) is running**: 3 seeds.
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
@@ -29,7 +29,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | R2 | + random damage in training | Done (D73): trade-off |
 | R2g | + greyscale copies only | Done (D75): explains the greyscale gain |
 | R3 | + redrawn fields (with control R3c) | Done (D70, D71): no gain |
-| R4 | Combine what helps | Waiting |
+| R4 | R2 + screenshots in training | **Running** (D76) |
 
 ## Motivation
 
@@ -180,7 +180,6 @@ Note: DocTwin-Det already uses our planned network (EfficientNet-B0, 512 px). It
 
 ## Open decisions
 
-- R4's design: R2 as it is, or R2 with screenshots added to training (D75).
 
 - Which damage conditions TruFor gets on the test set: it is too slow for all 20 (D59).
 - The photo print list is ready (`results/photo_print_list.csv`). You can start printing and taking photos.

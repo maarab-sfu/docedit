@@ -115,6 +115,10 @@ def test_sample_train_damage_mix():
     mixed = [sample_train_damage(rng, 0.5, 0.2) for _ in range(2000)]
     share_none = sum(n in ("none", "grey") for n in mixed) / len(mixed)
     assert 0.45 < share_none < 0.55
+    r4 = ("jpeg", "webp", "resize", "resize+jpeg", "screenshot")
+    drawn = [sample_train_damage(rng, 1.0, 0.2, r4) for _ in range(2000)]
+    assert 0.16 < sum("screenshot" in n for n in drawn) / len(drawn) < 0.24
+    assert {"screenshot", "screenshot+grey"} <= set(drawn)
 
 
 def test_damaged_pages_keep_their_mask_and_undamaged_pages_match_the_cache(tmp_path):
@@ -144,3 +148,27 @@ def test_damaged_pages_keep_their_mask_and_undamaged_pages_match_the_cache(tmp_p
         assert (m.sum() > 0) == (r["label"] == "edited")
         assert np.allclose(x[0].numpy() * plain.std[0], x[1].numpy() * plain.std[1]
                            + (plain.mean[1] - plain.mean[0]), atol=1e-4)  # fmt: skip
+
+
+def test_training_screenshots_change_layout_and_keep_the_mask(tmp_path):
+    manifest = _manifest(tmp_path)
+    rows = pd.read_parquet(manifest)
+    rows = rows[(rows["split"] == "train") & (rows["label"] == "edited")].reset_index(drop=True)
+    build_cache(rows, tmp_path, size=64, root=tmp_path / "cache", workers=1)
+    cfg = T.Config(name="t", train={}, select_val={}, img_size=64, hflip=0.0, vflip=0.0,
+                   damage_p=1.0, damage_kinds=["screenshot"])  # fmt: skip
+    ds = T.CachedPages(rows, cfg, train=True, root=tmp_path / "cache", data_root=tmp_path)
+    layouts = [ds._load(0) for _ in range(6)]
+    assert len({(w, h) for _, _, w, h in layouts}) > 1
+    assert ds[0][1].sum() > 0
+
+
+def test_config_rejects_an_unknown_damage_kind(tmp_path):
+    import json
+
+    import pytest
+
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(dict(name="t", train={}, select_val={}, damage_kinds=["blur"])))
+    with pytest.raises(ValueError, match="blur"):
+        T.Config.load(p)
