@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training) done (D77): R4 is week 2's model.** Same AUC as R2 (0.645), but false alarms stay near 5% across damage when the threshold is set on clean pages. Next: week 3 plan, waiting for your OK.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training) done (D77): R4 is week 2's model.** Same AUC as R2 (0.645), but false alarms stay near 5% across damage when the threshold is set on clean pages. **Week 3 started.** R4 and its thresholds are frozen (D78). Now: ONNX export and speed tests.
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
@@ -30,6 +30,12 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | R2g | + greyscale copies only | Done (D75): explains the greyscale gain |
 | R3 | + redrawn fields (with control R3c) | Done (D70, D71): no gain |
 | R4 | R2 + screenshots in training | Done (D77): **chosen** |
+| Week 3 | Fast and small | **In progress** |
+| 1 | Freeze R4 (3 seeds, serve seed 0) | Done (D78) |
+| 2 | Freeze thresholds on validation | Done (D78) |
+| 3 | ONNX export, then speed and accuracy: PyTorch, ONNX Runtime, INT8, TensorRT | **Next** |
+| 4 | Phone photos (you print and photograph; I write the loader) | Waiting |
+| 5 | Final test, run once | Waiting |
 
 ## Motivation
 

@@ -416,3 +416,12 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Caveat:** R4 trains and is scored on the same screenshot simulator, so its screenshot gain is not evidence about real screenshots. The phone photos are the unseen-damage test. As before, thresholds here are set on the same pages they score.
 - **Decision:** R4 is kept over R2. Its AUC is the same, but its false alarms hold steady across damage, which the 5% targets need. R4 is the model carried into week 3.
 - **Week 2 summary, main score:** R0 0.588, R1 0.608, R2 0.642, R2g 0.634, R3 0.586, R3c 0.596, R4 0.645.
+
+## 2026-12-21: Week 3 starts (plan approved: steps 1 to 3)
+
+**D78. R4 and its thresholds frozen, from validation only.** File: `results/frozen_r4.json` (`python -m docedit.freeze --model r4`; it refuses to overwrite). No test score has been read.
+- **Seeds:** all three are reported on the final test (rule 6). **Served seed: s0**, chosen by the highest select-val AUC (0.922; s1 0.9207, s2 0.9194). That is the score each run used to pick its own epoch, so the choice never looks at Ideogram.
+- **"Possibly edited" (the frozen threshold):** the lowest score that flags at most 5% of untouched genuine validation pages in every one of the 20 conditions. Both validation datasets pooled (724 pages per condition). One threshold per seed: s0 0.773, s1 0.842, s2 0.698. Because it holds in every condition, the clean rate is lower than 5% (s0: 4.8%).
+- **"Not sure":** from the score where 20% of clean genuine pages are above it, up to the frozen threshold. s0 0.407, s1 0.486, s2 0.363. Below it: "no sign of editing".
+- **Why 20%:** it is a choice for the demo, not a target. It gives a wide "not sure" band, which is honest for a model that finds about 1 in 5 Ideogram edits at 5% false alarms (D77).
+- **Exported versions** (ONNX, INT8) get their own thresholds, set the same way on validation, because quantizing shifts scores.
