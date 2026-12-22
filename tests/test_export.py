@@ -61,3 +61,17 @@ def test_int8_model_runs_and_stays_close(exported, tmp_path):
 def test_export_never_samples_test_pages():
     with pytest.raises(ValueError, match="test"):
         X.sample_pages("unused.parquet", "test", 4, "x")
+
+
+@pytest.mark.gpu
+def test_tensorrt_engine_matches_onnx_runtime(exported):
+    pytest.importorskip("tensorrt")
+    if not torch.cuda.is_available():
+        pytest.skip("no CUDA GPU")
+    from docedit.models.trt_det import TrtDet, build_engine
+
+    _, path = exported
+    det = TrtDet(build_engine(path, size=SIZE), name="m-trt", img_size=SIZE)
+    batch = _pages(3)
+    ref = X.session(path).run(None, {"pages": batch})[0]
+    assert np.abs(det.score_prepared(batch) - ref).max() < 1e-2  # FP16
