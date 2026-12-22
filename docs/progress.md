@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training, D76) is running**: 3 seeds.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training) done (D77): R4 is week 2's model.** Same AUC as R2 (0.645), but false alarms stay near 5% across damage when the threshold is set on clean pages. Next: week 3 plan, waiting for your OK.
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
@@ -23,13 +23,13 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | G | TruFor wrapper | Done |
 | H | Rule 4 check, then baselines on validation (damage, CPU time) | Done |
 | — | Confirm targets | Done |
-| Week 2 | Train a stronger detector | **In progress** |
+| Week 2 | Train a stronger detector | Done (D77) |
 | R0 | Baseline: DocTwin-Det's recipe on our cleaned FLUX data | Done (D65) |
 | R1 | + Gemini forgeries | Done (D69) |
 | R2 | + random damage in training | Done (D73): trade-off |
 | R2g | + greyscale copies only | Done (D75): explains the greyscale gain |
 | R3 | + redrawn fields (with control R3c) | Done (D70, D71): no gain |
-| R4 | R2 + screenshots in training | **Running** (D76) |
+| R4 | R2 + screenshots in training | Done (D77): **chosen** |
 
 ## Motivation
 
@@ -154,6 +154,18 @@ Every R2 seed beats every R1 seed on the main score, and greyscale nearly reache
 | Edits found when at most 5% of genuine pages are flagged in every condition | 15.0% | **18.2%** | 11.8% |
 
 The greyscale gain needs only greyscale copies. The losses on clean pages and screenshots come with them too, not with the other damage. JPEG, WebP and resizing help on compressed pages and reduce false alarms on screenshots. All models still miss most Ideogram edits at 5% false alarms.
+
+**R4: R2 plus screenshots in training** (`r4_val_damage.json`, `compare_r1_r2_r2g_r4_val.json`, D77)
+
+| | R2 | R4 |
+|---|---|---|
+| Main score (95% interval) | 0.642 (0.613-0.672) | **0.645** (0.617-0.674) |
+| Ideogram clean / greyscale / screenshot | 0.663 / 0.648 / 0.641 | 0.670 / 0.654 / 0.653 |
+| Genuine flagged at 0.5, v1: screenshot / screenshot+grey | 22.5% / 32.1% | 13.9% / 21.7% |
+| Threshold set for 5% on clean pages: worst condition flagged | 12.2% | **5.4%** |
+| Edits found when at most 5% are flagged in every condition | 18.2% | **19.4%** |
+
+Same AUC as R2, but one threshold now holds across damage. R4 trains on the same screenshot simulator it is scored on, so the phone photos are the real test of unseen damage.
 
 ## Targets (confirmed 2026-12-18)
 

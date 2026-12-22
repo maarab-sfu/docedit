@@ -1,0 +1,575 @@
+{
+  "what": "Models compared on validation (D75). Main score: ideogram-v2 matched AUC, mean over the conditions and seeds. Intervals: 95%, resampled by page, same pages for every model; they do not include seed noise. found = share of the generator's edits above the threshold; flagged = share of untouched genuine pages, both datasets pooled. The threshold is set per seed on these same pages, on clean pages or on the worst condition, so this compares models and is not a final result.",
+  "conditions": [
+    "none",
+    "jpeg90",
+    "jpeg75",
+    "jpeg50",
+    "webp80",
+    "webp50",
+    "resize0.75",
+    "resize0.5",
+    "resize0.5+jpeg75",
+    "screenshot",
+    "grey",
+    "jpeg90+grey",
+    "jpeg75+grey",
+    "jpeg50+grey",
+    "webp80+grey",
+    "webp50+grey",
+    "resize0.75+grey",
+    "resize0.5+grey",
+    "resize0.5+jpeg75+grey",
+    "screenshot+grey"
+  ],
+  "models": {
+    "r1": {
+      "main_score": 0.6085,
+      "main_score_per_seed": [
+        0.5965,
+        0.61,
+        0.6189
+      ],
+      "main_score_ci": [
+        0.5868,
+        0.6317
+      ],
+      "threshold_for_0.05_flagged_on": {
+        "clean": {
+          "threshold": {
+            "mean": 0.6375,
+            "sd": 0.1057,
+            "per_seed": [
+              0.7575,
+              0.5584,
+              0.5965
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2661,
+            "sd": 0.0132,
+            "per_seed": [
+              0.251,
+              0.2716,
+              0.2757
+            ]
+          },
+          "found_grey": {
+            "mean": 0.1125,
+            "sd": 0.0063,
+            "per_seed": [
+              0.1111,
+              0.1193,
+              0.107
+            ]
+          },
+          "found_mean": {
+            "mean": 0.1553,
+            "sd": 0.0028,
+            "per_seed": [
+              0.1521,
+              0.1568,
+              0.157
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0488,
+            "sd": 0.0008,
+            "per_seed": [
+              0.0483,
+              0.0483,
+              0.0497
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.0562,
+            "sd": 0.0016,
+            "per_seed": [
+              0.0552,
+              0.058,
+              0.0552
+            ]
+          }
+        },
+        "worst": {
+          "threshold": {
+            "mean": 0.6978,
+            "sd": 0.101,
+            "per_seed": [
+              0.8131,
+              0.655,
+              0.6253
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2524,
+            "sd": 0.0207,
+            "per_seed": [
+              0.2305,
+              0.2551,
+              0.2716
+            ]
+          },
+          "found_grey": {
+            "mean": 0.1125,
+            "sd": 0.0063,
+            "per_seed": [
+              0.1111,
+              0.1193,
+              0.107
+            ]
+          },
+          "found_mean": {
+            "mean": 0.15,
+            "sd": 0.005,
+            "per_seed": [
+              0.1449,
+              0.1502,
+              0.1549
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0387,
+            "sd": 0.0097,
+            "per_seed": [
+              0.0345,
+              0.0318,
+              0.0497
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.0493,
+            "sd": 0.0008,
+            "per_seed": [
+              0.0497,
+              0.0483,
+              0.0497
+            ]
+          }
+        }
+      }
+    },
+    "r2": {
+      "main_score": 0.6422,
+      "main_score_per_seed": [
+        0.6452,
+        0.6395,
+        0.642
+      ],
+      "main_score_ci": [
+        0.6126,
+        0.6724
+      ],
+      "threshold_for_0.05_flagged_on": {
+        "clean": {
+          "threshold": {
+            "mean": 0.7469,
+            "sd": 0.0386,
+            "per_seed": [
+              0.7765,
+              0.7609,
+              0.7032
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2332,
+            "sd": 0.0126,
+            "per_seed": [
+              0.2469,
+              0.2305,
+              0.2222
+            ]
+          },
+          "found_grey": {
+            "mean": 0.2126,
+            "sd": 0.0119,
+            "per_seed": [
+              0.2263,
+              0.2058,
+              0.2058
+            ]
+          },
+          "found_mean": {
+            "mean": 0.211,
+            "sd": 0.0069,
+            "per_seed": [
+              0.2146,
+              0.2031,
+              0.2154
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0493,
+            "sd": 0.0008,
+            "per_seed": [
+              0.0483,
+              0.0497,
+              0.0497
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.1215,
+            "sd": 0.0629,
+            "per_seed": [
+              0.0566,
+              0.1257,
+              0.1823
+            ]
+          }
+        },
+        "worst": {
+          "threshold": {
+            "mean": 0.852,
+            "sd": 0.0448,
+            "per_seed": [
+              0.8028,
+              0.8905,
+              0.8627
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2058,
+            "sd": 0.0229,
+            "per_seed": [
+              0.2305,
+              0.2016,
+              0.1852
+            ]
+          },
+          "found_grey": {
+            "mean": 0.192,
+            "sd": 0.0298,
+            "per_seed": [
+              0.2263,
+              0.177,
+              0.1728
+            ]
+          },
+          "found_mean": {
+            "mean": 0.1824,
+            "sd": 0.0234,
+            "per_seed": [
+              0.2093,
+              0.1667,
+              0.1712
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0313,
+            "sd": 0.0112,
+            "per_seed": [
+              0.0442,
+              0.0235,
+              0.0262
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.0497,
+            "sd": 0.0,
+            "per_seed": [
+              0.0497,
+              0.0497,
+              0.0497
+            ]
+          }
+        }
+      }
+    },
+    "r2g": {
+      "main_score": 0.6336,
+      "main_score_per_seed": [
+        0.6389,
+        0.6357,
+        0.6262
+      ],
+      "main_score_ci": [
+        0.6058,
+        0.6626
+      ],
+      "threshold_for_0.05_flagged_on": {
+        "clean": {
+          "threshold": {
+            "mean": 0.797,
+            "sd": 0.0171,
+            "per_seed": [
+              0.8012,
+              0.8117,
+              0.7782
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2469,
+            "sd": 0.0123,
+            "per_seed": [
+              0.2593,
+              0.2469,
+              0.2346
+            ]
+          },
+          "found_grey": {
+            "mean": 0.2071,
+            "sd": 0.0171,
+            "per_seed": [
+              0.2016,
+              0.1934,
+              0.2263
+            ]
+          },
+          "found_mean": {
+            "mean": 0.2079,
+            "sd": 0.0065,
+            "per_seed": [
+              0.2039,
+              0.2043,
+              0.2154
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0493,
+            "sd": 0.0008,
+            "per_seed": [
+              0.0497,
+              0.0483,
+              0.0497
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.2086,
+            "sd": 0.0706,
+            "per_seed": [
+              0.1354,
+              0.2141,
+              0.2762
+            ]
+          }
+        },
+        "worst": {
+          "threshold": {
+            "mean": 0.98,
+            "sd": 0.0159,
+            "per_seed": [
+              0.9675,
+              0.9747,
+              0.9979
+            ]
+          },
+          "found_clean": {
+            "mean": 0.1536,
+            "sd": 0.0689,
+            "per_seed": [
+              0.1934,
+              0.1934,
+              0.0741
+            ]
+          },
+          "found_grey": {
+            "mean": 0.118,
+            "sd": 0.0345,
+            "per_seed": [
+              0.1399,
+              0.1358,
+              0.0782
+            ]
+          },
+          "found_mean": {
+            "mean": 0.1184,
+            "sd": 0.039,
+            "per_seed": [
+              0.1428,
+              0.1391,
+              0.0735
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0147,
+            "sd": 0.0084,
+            "per_seed": [
+              0.0166,
+              0.0221,
+              0.0055
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.0497,
+            "sd": 0.0,
+            "per_seed": [
+              0.0497,
+              0.0497,
+              0.0497
+            ]
+          }
+        }
+      }
+    },
+    "r4": {
+      "main_score": 0.6445,
+      "main_score_per_seed": [
+        0.6365,
+        0.6504,
+        0.6466
+      ],
+      "main_score_ci": [
+        0.6169,
+        0.6735
+      ],
+      "threshold_for_0.05_flagged_on": {
+        "clean": {
+          "threshold": {
+            "mean": 0.752,
+            "sd": 0.0647,
+            "per_seed": [
+              0.7732,
+              0.8034,
+              0.6793
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2442,
+            "sd": 0.0086,
+            "per_seed": [
+              0.2346,
+              0.2469,
+              0.251
+            ]
+          },
+          "found_grey": {
+            "mean": 0.203,
+            "sd": 0.0248,
+            "per_seed": [
+              0.177,
+              0.2263,
+              0.2058
+            ]
+          },
+          "found_mean": {
+            "mean": 0.2008,
+            "sd": 0.0112,
+            "per_seed": [
+              0.1887,
+              0.2109,
+              0.2027
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0483,
+            "sd": 0.0,
+            "per_seed": [
+              0.0483,
+              0.0483,
+              0.0483
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.0539,
+            "sd": 0.0055,
+            "per_seed": [
+              0.0483,
+              0.0594,
+              0.0539
+            ]
+          }
+        },
+        "worst": {
+          "threshold": {
+            "mean": 0.7709,
+            "sd": 0.0719,
+            "per_seed": [
+              0.7732,
+              0.8417,
+              0.6979
+            ]
+          },
+          "found_clean": {
+            "mean": 0.2373,
+            "sd": 0.0126,
+            "per_seed": [
+              0.2346,
+              0.2263,
+              0.251
+            ]
+          },
+          "found_grey": {
+            "mean": 0.1948,
+            "sd": 0.0166,
+            "per_seed": [
+              0.177,
+              0.2099,
+              0.1975
+            ]
+          },
+          "found_mean": {
+            "mean": 0.1942,
+            "sd": 0.0048,
+            "per_seed": [
+              0.1887,
+              0.1977,
+              0.1961
+            ]
+          },
+          "flagged_clean": {
+            "mean": 0.0456,
+            "sd": 0.0048,
+            "per_seed": [
+              0.0483,
+              0.0401,
+              0.0483
+            ]
+          },
+          "flagged_worst": {
+            "mean": 0.0488,
+            "sd": 0.0008,
+            "per_seed": [
+              0.0483,
+              0.0497,
+              0.0483
+            ]
+          }
+        }
+      }
+    }
+  },
+  "differences": {
+    "r2 minus r1": {
+      "diff": 0.0337,
+      "ci": [
+        0.0149,
+        0.0516
+      ]
+    },
+    "r2g minus r1": {
+      "diff": 0.0251,
+      "ci": [
+        0.0104,
+        0.0402
+      ]
+    },
+    "r4 minus r1": {
+      "diff": 0.036,
+      "ci": [
+        0.0213,
+        0.0519
+      ]
+    },
+    "r2g minus r2": {
+      "diff": -0.0086,
+      "ci": [
+        -0.0212,
+        0.0025
+      ]
+    },
+    "r4 minus r2": {
+      "diff": 0.0023,
+      "ci": [
+        -0.0051,
+        0.01
+      ]
+    },
+    "r4 minus r2g": {
+      "diff": 0.0109,
+      "ci": [
+        0.0021,
+        0.0212
+      ]
+    }
+  }
+}

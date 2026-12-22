@@ -407,3 +407,12 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **Cost:** screenshots stop being damage the model never saw. Training and validation use the same simulator, so a gain on screenshots shows it learned this simulation, not that it handles real screenshots. The phone photos (week 3) take over as the unseen-damage test.
 - **Judged against R2** on the main score, on genuine pages flagged, and on edits found at a matched false-alarm rate (D75). If it does not beat R2, R2 is kept.
 - 8 loader workers for all seeds, because of the memory crashes with 12 (D72).
+
+**D77. R4 (R2 + screenshots) results; R4 is week 2's model (2026-12-21).** Files: `results/train/r4-s{0,1,2}.json`, `results/r4_val_damage.json`, `results/r4_redraw_val.json`, `results/compare_r1_r2_r2g_r4_val.json`. Same rows as R1 (digest `f30ad908...`), all on commit `ec6202b`, clean, 8 workers. Best epochs 36, 32, 31; select-val AUC 0.922, 0.921, 0.919.
+- **Main score 0.645** (seeds 0.637, 0.650, 0.647). R2 0.642. R4 minus R2: +0.002 (95% interval by page -0.005 to 0.010): no clear difference.
+- Ideogram clean 0.670 (R2 0.663), greyscale 0.654 (0.648), screenshot 0.653 (0.641), jpeg50 0.639 (0.641).
+- **False alarms on screenshots fall.** At threshold 0.5, v1: screenshot 13.9% (R2 22.5%), screenshot+grey 21.7% (R2 32.1%). Clean 12.1% (R2 12.3%).
+- **One threshold now works across damage.** With the threshold set so 5% of clean genuine pages are flagged, the worst condition flags 5.4% (R2 12.2%, R1 5.6%). With it set on the worst condition, R4 finds 19.4% of Ideogram edits (seeds 18.9-19.8%), R2 18.2% (16.7-20.9%), R1 15.0%.
+- **Caveat:** R4 trains and is scored on the same screenshot simulator, so its screenshot gain is not evidence about real screenshots. The phone photos are the unseen-damage test. As before, thresholds here are set on the same pages they score.
+- **Decision:** R4 is kept over R2. Its AUC is the same, but its false alarms hold steady across damage, which the 5% targets need. R4 is the model carried into week 3.
+- **Week 2 summary, main score:** R0 0.588, R1 0.608, R2 0.642, R2g 0.634, R3 0.586, R3c 0.596, R4 0.645.

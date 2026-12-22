@@ -1,0 +1,194 @@
+{
+  "what": "r4 on the validation redrawn fields (D68). auc = matched-twin AUC against the page's own genuine image; flagged = share with score > threshold. flux.2-klein is DocTwin's own forgery of the same field, for reference. Mean and sd over seeds.",
+  "reports": [
+    "r4-s0_redraw_val",
+    "r4-s1_redraw_val",
+    "r4-s2_redraw_val"
+  ],
+  "commits": [
+    "ec6202b0eb085d246cec6c7c6a7149d6e4058b0a"
+  ],
+  "dirty": false,
+  "threshold": 0.5,
+  "doctwin_train_copy_pages": 275,
+  "conditions": [
+    "none",
+    "grey"
+  ],
+  "by_condition": {
+    "none": {
+      "genuine_flagged": {
+        "mean": 0.1574,
+        "sd": 0.0598,
+        "per_seed": [
+          0.1421,
+          0.2234,
+          0.1066
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.8477,
+          "sd": 0.0065,
+          "per_seed": [
+            0.8495,
+            0.8406,
+            0.8531
+          ]
+        },
+        "flagged": {
+          "mean": 0.7133,
+          "sd": 0.0295,
+          "per_seed": [
+            0.7047,
+            0.7461,
+            0.6891
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.9189,
+          "sd": 0.0046,
+          "per_seed": [
+            0.9222,
+            0.9137,
+            0.9208
+          ]
+        },
+        "flagged": {
+          "mean": 0.8365,
+          "sd": 0.0252,
+          "per_seed": [
+            0.8365,
+            0.8616,
+            0.8113
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.8779,
+          "sd": 0.0064,
+          "per_seed": [
+            0.8836,
+            0.8789,
+            0.871
+          ]
+        },
+        "flagged": {
+          "mean": 0.7535,
+          "sd": 0.0449,
+          "per_seed": [
+            0.7448,
+            0.8021,
+            0.7135
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.5866,
+          "sd": 0.0135,
+          "per_seed": [
+            0.5974,
+            0.5909,
+            0.5714
+          ]
+        }
+      }
+    },
+    "grey": {
+      "genuine_flagged": {
+        "mean": 0.2267,
+        "sd": 0.0993,
+        "per_seed": [
+          0.2183,
+          0.3299,
+          0.132
+        ]
+      },
+      "n_genuine": 197,
+      "flux.2-klein": {
+        "n": 193,
+        "auc": {
+          "mean": 0.6837,
+          "sd": 0.0095,
+          "per_seed": [
+            0.6862,
+            0.6733,
+            0.6918
+          ]
+        },
+        "flagged": {
+          "mean": 0.4646,
+          "sd": 0.0855,
+          "per_seed": [
+            0.4663,
+            0.5492,
+            0.3782
+          ]
+        }
+      },
+      "flux.2-klein-4b-changed": {
+        "n": 159,
+        "auc": {
+          "mean": 0.7623,
+          "sd": 0.0076,
+          "per_seed": [
+            0.7663,
+            0.7536,
+            0.767
+          ]
+        },
+        "flagged": {
+          "mean": 0.5556,
+          "sd": 0.0791,
+          "per_seed": [
+            0.566,
+            0.6289,
+            0.4717
+          ]
+        }
+      },
+      "flux.2-klein-4b-same": {
+        "n": 192,
+        "auc": {
+          "mean": 0.7122,
+          "sd": 0.0088,
+          "per_seed": [
+            0.7219,
+            0.7048,
+            0.7099
+          ]
+        },
+        "flagged": {
+          "mean": 0.5017,
+          "sd": 0.0842,
+          "per_seed": [
+            0.5156,
+            0.5781,
+            0.4115
+          ]
+        }
+      },
+      "paired": {
+        "n_pages": 154,
+        "changed_above_same": {
+          "mean": 0.5541,
+          "sd": 0.0135,
+          "per_seed": [
+            0.539,
+            0.5584,
+            0.5649
+          ]
+        }
+      }
+    }
+  }
+}
