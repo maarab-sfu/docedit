@@ -1,0 +1,26 @@
+{
+  "what": "ONNX export checked against PyTorch on validation pages (D79)",
+  "source": {
+    "model": "docedit run r4",
+    "ckpt": "data/runs/r4-s0/best.pth",
+    "ckpt_sha256": "2da2face647e368ea120d80692fdf7d3e87f7ff3a2ec99183660a45f05ada166",
+    "preprocessing": "squash to 512x512, PIL bilinear, ImageNet",
+    "score": "sigmoid(cls_logit)",
+    "device": "cpu",
+    "epoch": 36,
+    "ckpt_val_auc": 0.9220364741641338,
+    "seed": 0,
+    "trained_on": "docedit cache"
+  },
+  "onnx": {
+    "path": "data/export/r4-s0.onnx",
+    "sha256": "4e7b194225081b0fb22c67bce8d4d4fe072bacdcbc54b935cf9db9c9464b2a27",
+    "opset": 18,
+    "mb": 16.8
+  },
+  "check": {
+    "pages": 32,
+    "score_max_abs_diff": 2.2679567337036133e-05,
+    "edit_map_max_abs_diff": 0.0003077983856201172
+  }
+}

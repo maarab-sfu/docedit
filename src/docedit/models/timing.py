@@ -84,7 +84,7 @@ def time_model(det, paths: list[str], data_root: Path, warmup: int = 5) -> dict:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", required=True, choices=["doctwin-det"])
+    ap.add_argument("--model", required=True, choices=["doctwin-det", "onnx"])
     ap.add_argument("--ckpt", required=True, type=Path)
     ap.add_argument("--manifest", type=Path, default=Path("data/manifests/splits.parquet"))
     ap.add_argument("--data-root", type=Path, default=Path("data"))
@@ -95,9 +95,14 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.threads:
         torch.set_num_threads(args.threads)
-    from docedit.models.doctwin_det import DocTwinDet
+    if args.model == "onnx":
+        from docedit.models.onnx_det import OnnxDet
 
-    det = DocTwinDet(args.ckpt, device="cpu", batch_size=1)
+        det = OnnxDet(args.ckpt, threads=args.threads, batch_size=1)
+    else:
+        from docedit.models.doctwin_det import DocTwinDet
+
+        det = DocTwinDet(args.ckpt, device="cpu", batch_size=1)
     paths = sample_pages(args.manifest, args.pages + 5)
     out = {
         "model": det.describe(),

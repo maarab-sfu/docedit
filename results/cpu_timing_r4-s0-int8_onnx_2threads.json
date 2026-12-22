@@ -1,0 +1,33 @@
+{
+  "model": {
+    "model": "ONNX Runtime 1.32.0, CPU",
+    "ckpt": "data/export/r4-s0-int8.onnx",
+    "ckpt_sha256": "15d3d27910d591adb4d2e3df075f044380fccdbc585ac98ab62d9e0d4b4888d0",
+    "preprocessing": "squash to 512x512, PIL bilinear, ImageNet",
+    "score": "sigmoid(cls_logit), inside the graph",
+    "device": "cpu",
+    "threads": 2
+  },
+  "hardware": {
+    "cpu": "AMD Ryzen 7 8700F 8-Core Processor",
+    "logical_cpus": 16,
+    "torch_threads": 2,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128"
+  },
+  "what": "read PNG + preprocess + model, batch 1, CPU, validation pages",
+  "pages_timed": 100,
+  "warmup_pages": 5,
+  "ms_per_page": {
+    "median": 144.2,
+    "p90": 170.3,
+    "mean": 136.3,
+    "max": 254.2
+  },
+  "ms_median_by_step": {
+    "decode": 35.7,
+    "preprocess": 34.1,
+    "model": 74.3
+  },
+  "megapixels_median": 8.7
+}

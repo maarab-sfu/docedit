@@ -238,6 +238,10 @@ def build_detector(args: argparse.Namespace) -> Detector:
         from docedit.models.trufor import DEFAULT_CKPT, TruFor
 
         return TruFor(args.ckpt or DEFAULT_CKPT, device=args.device)
+    if args.model == "onnx":
+        from docedit.models.onnx_det import OnnxDet
+
+        return OnnxDet(args.ckpt, batch_size=args.batch_size)
     raise SystemExit(f"unknown model {args.model!r}")
 
 
@@ -349,7 +353,7 @@ def evaluate(args: argparse.Namespace, det: Detector | None = None) -> dict:
 
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", required=True, choices=["doctwin-det", "trufor"])
+    ap.add_argument("--model", required=True, choices=["doctwin-det", "trufor", "onnx"])
     ap.add_argument("--ckpt", type=Path)
     ap.add_argument("--manifest", type=Path, default=Path("data/manifests/splits.parquet"))
     ap.add_argument("--data-root", type=Path, default=Path("data"))

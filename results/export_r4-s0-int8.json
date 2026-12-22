@@ -1,0 +1,14 @@
+{
+  "what": "Static INT8 quantization, calibrated on training pages (D79)",
+  "source": {
+    "path": "data/export/r4-s0.onnx",
+    "sha256": "4e7b194225081b0fb22c67bce8d4d4fe072bacdcbc54b935cf9db9c9464b2a27"
+  },
+  "int8": {
+    "path": "data/export/r4-s0-int8.onnx",
+    "sha256": "15d3d27910d591adb4d2e3df075f044380fccdbc585ac98ab62d9e0d4b4888d0",
+    "mb": 5.0,
+    "calibration_pages": 128,
+    "calibration_split": "train"
+  }
+}

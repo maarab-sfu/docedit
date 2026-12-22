@@ -1,0 +1,36 @@
+{
+  "model": {
+    "model": "docedit run r4",
+    "ckpt": "data/runs/r4-s0/best.pth",
+    "ckpt_sha256": "2da2face647e368ea120d80692fdf7d3e87f7ff3a2ec99183660a45f05ada166",
+    "preprocessing": "squash to 512x512, PIL bilinear, ImageNet",
+    "score": "sigmoid(cls_logit)",
+    "device": "cpu",
+    "epoch": 36,
+    "ckpt_val_auc": 0.9220364741641338,
+    "seed": 0,
+    "trained_on": "docedit cache"
+  },
+  "hardware": {
+    "cpu": "AMD Ryzen 7 8700F 8-Core Processor",
+    "logical_cpus": 16,
+    "torch_threads": 2,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.11.0+cu128"
+  },
+  "what": "read PNG + preprocess + model, batch 1, CPU, validation pages",
+  "pages_timed": 100,
+  "warmup_pages": 5,
+  "ms_per_page": {
+    "median": 405.2,
+    "p90": 439.9,
+    "mean": 398.3,
+    "max": 509.1
+  },
+  "ms_median_by_step": {
+    "decode": 51.8,
+    "preprocess": 34.5,
+    "model": 318.2
+  },
+  "megapixels_median": 8.7
+}

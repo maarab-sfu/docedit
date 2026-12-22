@@ -98,8 +98,16 @@ def test_compare_uses_matched_false_alarm_rates_and_paired_pages(tmp_path):
                 for i in range(20):
                     base = dict(page_id=f"p{i}", group=f"p{i}", damage=cond, source_damage="none")
                     real = i / 100 + (shift if cond == "grey" else 0)
-                    rows.append(dict(base, image_id=f"g{i}", twin_id=None, generator=None,
-                                     label="genuine", score=real))
+                    rows.append(
+                        dict(
+                            base,
+                            image_id=f"g{i}",
+                            twin_id=None,
+                            generator=None,
+                            label="genuine",
+                            score=real,
+                        )
+                    )
                     rows.append(dict(base, image_id=f"e{i}", twin_id=f"g{i}", label="edited",
                                      generator="ideogram-v2", score=edit))  # fmt: skip
             pd.DataFrame(rows).to_parquet(tmp_path / f"{model}-s{seed}_val_dev_scores.parquet")
