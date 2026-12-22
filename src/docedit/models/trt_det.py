@@ -1,4 +1,4 @@
-"""The exported detector as a TensorRT engine on the GPU (FP16).
+"""The exported detector as a TensorRT engine on the GPU (FP16 or FP32).
 
     python -m docedit.models.trt_det --onnx data/export/r4-s0.onnx
 
@@ -39,6 +39,9 @@ def build_engine(onnx_path: Path, fp16: bool = True, size: int = 512) -> bytes:
         errors = [str(parser.get_error(i)) for i in range(parser.num_errors)]
         raise RuntimeError(f"TensorRT could not parse {onnx_path}: {errors}")
     config = builder.create_builder_config()
+    # TensorRT uses TF32 for float layers on this GPU by default. It moved some scores by
+    # up to 0.12, so it is turned off: "FP32" means full float32 here (D79).
+    config.clear_flag(trt.BuilderFlag.TF32)
     if fp16:
         config.set_flag(trt.BuilderFlag.FP16)
     profile = builder.create_optimization_profile()
@@ -53,7 +56,14 @@ def build_engine(onnx_path: Path, fp16: bool = True, size: int = 512) -> bytes:
 class TrtDet:
     """Same interface as the other detectors: ``preparer`` and ``score_prepared``."""
 
-    def __init__(self, engine: bytes, name: str, img_size: int = 512, batch_size: int = 1):
+    def __init__(
+        self,
+        engine: bytes,
+        name: str,
+        img_size: int = 512,
+        batch_size: int = 1,
+        precision: str = "fp16",
+    ):
         import tensorrt as trt
 
         self.runtime = trt.Runtime(trt.Logger(trt.Logger.WARNING))
@@ -61,12 +71,13 @@ class TrtDet:
         self.ctx = self.engine.create_execution_context()
         self.stream = torch.cuda.Stream()
         self.img_size, self.batch_size, self.name = img_size, batch_size, name
+        self.precision = precision
 
     def describe(self) -> dict:
         import tensorrt as trt
 
         return {
-            "model": f"TensorRT {trt.__version__}, FP16",
+            "model": f"TensorRT {trt.__version__}, {self.precision.upper()}, TF32 off",
             "gpu": torch.cuda.get_device_name(0),
             "preprocessing": f"squash to {self.img_size}x{self.img_size}, PIL bilinear, ImageNet",
             "score": "sigmoid(cls_logit), inside the graph",
@@ -112,13 +123,15 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--manifest", type=Path, default=Path("data/manifests/splits.parquet"))
     ap.add_argument("--data-root", type=Path, default=Path("data"))
     ap.add_argument("--pages", type=int, default=100)
+    ap.add_argument("--precision", choices=["fp16", "fp32"], default="fp16")
     args = ap.parse_args(argv)
 
     t0 = time.perf_counter()
-    engine = build_engine(args.onnx)
+    fp16 = args.precision == "fp16"
+    engine = build_engine(args.onnx, fp16=fp16)
     build_s = round(time.perf_counter() - t0, 1)
-    (args.onnx.with_suffix(".fp16.engine")).write_bytes(engine)
-    det = TrtDet(engine, name=f"{args.onnx.stem}-trt")
+    (args.onnx.with_suffix(f".{args.precision}.engine")).write_bytes(engine)
+    det = TrtDet(engine, name=f"{args.onnx.stem}-trt-{args.precision}", precision=args.precision)
     check_pages = sample_pages(args.manifest, "val", 32, "export")
     batch = _prepared(check_pages, args.data_root, det.img_size)
     ref = session(args.onnx).run(None, {"pages": batch})[0].astype(np.float64)
@@ -126,7 +139,7 @@ def main(argv: list[str] | None = None) -> None:
     from docedit.models.timing import sample_pages as timing_pages
 
     out = {
-        "what": "TensorRT FP16 engine from the ONNX export: check and speed (D79)",
+        "what": f"TensorRT {args.precision.upper()} engine from the ONNX export: check, speed (D79)",
         "source": args.onnx.as_posix(),
         "build_seconds": build_s,
         "engine_mb": round(len(engine) / 2**20, 1),
