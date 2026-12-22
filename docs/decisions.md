@@ -425,3 +425,18 @@ Reading, kept as hypotheses until a run tests them: the clean drop and the extra
 - **"Not sure":** from the score where 20% of clean genuine pages are above it, up to the frozen threshold. s0 0.407, s1 0.486, s2 0.363. Below it: "no sign of editing".
 - **Why 20%:** it is a choice for the demo, not a target. It gives a wide "not sure" band, which is honest for a model that finds about 1 in 5 Ideogram edits at 5% false alarms (D77).
 - **Exported versions** (ONNX, INT8) get their own thresholds, set the same way on validation, because quantizing shifts scores.
+
+**D79. Export, speed and accuracy of R4 seed 0 (2026-12-21).** Files: `results/export_r4-s0*.json`, `results/cpu_timing_r4-s0*_2threads.json`, `results/trt_r4-s0-trt-fp{16,32}.json`, `results/variants_r4-s0_val.json` (`python -m docedit.summarize variants --models r4-s0 r4-s0-ort r4-s0-int8-ort`), and the two `r4-s0*-ort_val_dev` reports.
+- **ONNX:** opset 18, legacy TorchScript exporter (stable for this static CNN), dynamic batch, two outputs: the page score and the edit map. Matches PyTorch to 0.00002 on 32 validation pages. 16.8 MB.
+- **Speed, CPU, 2 threads, median per page, end to end** (read PNG, squash, model; 100 validation pages; AMD Ryzen 7 8700F):
+
+| Version | Median | Model step | Validation main score |
+|---|---|---|---|
+| PyTorch | 405 ms | 318 ms | 0.6365 |
+| ONNX Runtime, float | **293 ms** | 222 ms | **0.6366** |
+| ONNX Runtime, INT8 | 144 ms | 74 ms | 0.502 (chance) |
+
+- **Float ONNX is the served version.** It meets the target (under 300 ms) with little room: the p90 is 320 ms. Its three-way answer differs from PyTorch's on 0.1% of validation images. Its own thresholds (D78 method): not sure above 0.407, possibly edited above 0.774 (PyTorch 0.407, 0.773).
+- **INT8 fails.** Static INT8 (QDQ, per-channel weights, MinMax, 128 training pages for calibration) drops the main score to chance. On 48 validation pages, quantizing only convolutions did not fix it, and neither did other calibration settings. Keeping the early layers in float helps, and even with 60 of 91 convolutions in float, some scores still move a lot. Reading: the detector relies on faint pixel-level traces that 8-bit activations in early layers erase. Fixing this would need quantization-aware training, which is out of scope. The INT8 timing is kept only as a bound.
+- **TensorRT (GPU, RTX 5060 Ti):** TF32, on by default for float layers on this GPU, moved some scores by up to 0.12; it is now turned off. FP32 engine: matches ONNX to 0.00002, 7.2 ms model time. FP16: 3.3 ms, but scores move by up to 0.11 on 32 pages, so it was not scored further. End to end both take about 80 ms, mostly reading and squashing the page on the CPU. The demo runs on a CPU, so TensorRT is reported, not served.
+- **Consequence:** the speed target is met by float ONNX alone. The final test scores the PyTorch model (3 seeds) and the served float ONNX version.

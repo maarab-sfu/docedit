@@ -7,7 +7,7 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 - **Week 1 is done.** One command scores any model on a fair, locked test.
 - **Targets confirmed** (D63).
 - **Week 2.** R0 done (D65). **R1 done (D69): main score 0.608, up from 0.588.** False alarms halved. Greyscale did not improve.
-- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training) done (D77): R4 is week 2's model.** Same AUC as R2 (0.645), but false alarms stay near 5% across damage when the threshold is set on clean pages. **Week 3 started.** R4 and its thresholds are frozen (D78). Now: ONNX export and speed tests.
+- **Redrawn fields done (D70):** detectors flag a field mainly because it was *generated*, not because its text changed. **R3 and R3c done (D71): redraws as training signal do not help.** **R2 done (D73):** main score 0.642 (R1 0.608), greyscale 0.648 (R1 0.586), but screenshots and false alarms get worse. **R2g, greyscale only, done (D75):** 0.634. R2 is the best so far at an equal false-alarm rate. **R4 (R2 + screenshots in training) done (D77): R4 is week 2's model.** Same AUC as R2 (0.645), but false alarms stay near 5% across damage when the threshold is set on clean pages. **Week 3 started.** R4 and its thresholds are frozen (D78). **Export done (D79):** float ONNX meets the speed target (293 ms on 2 CPU threads) with the same accuracy. INT8 is fast but loses all accuracy. Next: phone photos, then the final test.
 - Last updated: 2026-12-20, morning.
 
 ## Steps so far
@@ -33,8 +33,8 @@ A short, living summary. Details and reasons are in `decisions.md` (D numbers). 
 | Week 3 | Fast and small | **In progress** |
 | 1 | Freeze R4 (3 seeds, serve seed 0) | Done (D78) |
 | 2 | Freeze thresholds on validation | Done (D78) |
-| 3 | ONNX export, then speed and accuracy: PyTorch, ONNX Runtime, INT8, TensorRT | **Next** |
-| 4 | Phone photos (you print and photograph; I write the loader) | Waiting |
+| 3 | ONNX export, then speed and accuracy: PyTorch, ONNX Runtime, INT8, TensorRT | Done (D79): float ONNX served, INT8 fails |
+| 4 | Phone photos (you print and photograph; I write the loader) | **Next** |
 | 5 | Final test, run once | Waiting |
 
 ## Motivation
@@ -172,6 +172,16 @@ The greyscale gain needs only greyscale copies. The losses on clean pages and sc
 | Edits found when at most 5% are flagged in every condition | 18.2% | **19.4%** |
 
 Same AUC as R2, but one threshold now holds across damage. R4 trains on the same screenshot simulator it is scored on, so the phone photos are the real test of unseen damage.
+
+**Week 3: export and speed** (`variants_r4-s0_val.json`, `cpu_timing_r4-s0*`, D79)
+
+| R4 seed 0 | CPU, 2 threads, median per page | Validation main score |
+|---|---|---|
+| PyTorch | 405 ms | 0.6365 |
+| ONNX Runtime, float (served) | **293 ms** | 0.6366 |
+| ONNX Runtime, INT8 | 144 ms | 0.502 (chance) |
+
+INT8 erases the faint pixel traces the detector relies on. TensorRT on the GPU takes about 80 ms per page, mostly reading the file.
 
 ## Targets (confirmed 2026-12-18)
 
