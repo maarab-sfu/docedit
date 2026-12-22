@@ -1,0 +1,34 @@
+{
+  "what": "TensorRT FP32 engine from ONNX: check and speed (D79)",
+  "source": "data/export/r4-s0.onnx",
+  "build_seconds": 76.6,
+  "engine_mb": 19.9,
+  "model": {
+    "model": "TensorRT 10.16.1.11, FP32, TF32 off",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "preprocessing": "squash to 512x512, PIL bilinear, ImageNet",
+    "score": "sigmoid(cls_logit), inside the graph",
+    "device": "cuda"
+  },
+  "check": {
+    "pages": 32,
+    "score_max_abs_diff_vs_onnx": 1.6748905181884766e-05
+  },
+  "gpu_model_only_ms_median": 7.18,
+  "end_to_end": {
+    "pages_timed": 100,
+    "warmup_pages": 5,
+    "ms_per_page": {
+      "median": 79.7,
+      "p90": 107.9,
+      "mean": 71.7,
+      "max": 190.9
+    },
+    "ms_median_by_step": {
+      "decode": 36.1,
+      "preprocess": 34.4,
+      "model": 9.3
+    },
+    "megapixels_median": 8.7
+  }
+}

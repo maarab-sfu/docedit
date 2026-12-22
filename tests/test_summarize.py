@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from docedit import summarize as S
 
 
@@ -125,3 +127,28 @@ def test_compare_uses_matched_false_alarm_rates_and_paired_pages(tmp_path):
     assert ops["clean"]["flagged_worst"]["mean"] == 1.0
     assert ops["worst"]["found_mean"]["mean"] == 0.0
     assert ops["worst"]["flagged_worst"]["mean"] <= 0.05
+
+
+def test_variants_compare_exported_versions_with_the_reference(tmp_path):
+    import pandas as pd
+
+    rows = []
+    for cond in ("none", "grey"):
+        for i in range(40):
+            base = dict(page_id=f"p{i}", group=f"p{i}", damage=cond, source_damage="none",
+                        dataset="aiforge-v1")  # fmt: skip
+            rows.append(dict(base, image_id=f"g{i}", twin_id=None, generator=None,
+                             label="genuine", score=i / 100))  # fmt: skip
+            rows.append(dict(base, image_id=f"e{i}", twin_id=f"g{i}", generator="ideogram-v2",
+                             label="edited", score=0.5 + i / 100))  # fmt: skip
+    ref = pd.DataFrame(rows)
+    for name, shift in (("m", 0.0), ("m-int8", 0.001)):
+        ref.assign(score=ref["score"] + shift).to_parquet(
+            tmp_path / f"{name}_val_dev_scores.parquet"
+        )
+        (tmp_path / f"{name}_val_dev.json").write_text(json.dumps({"split": "val"}))
+    out = S.variants(tmp_path, "m", ["m-int8"])
+    v = out["versions"]["m-int8"]
+    assert v["score_abs_diff"]["max"] == pytest.approx(0.001)
+    assert v["main_score"] == out["versions"]["m"]["main_score"]
+    assert v["answer_differs_from_reference"] == 0.0  # thresholds move with the scores

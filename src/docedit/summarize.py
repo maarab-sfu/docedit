@@ -325,13 +325,84 @@ def compare(
     }
 
 
+def variants(
+    results: Path, reference: str, others: list[str], generator: str = "ideogram-v2"
+) -> dict:
+    """Exported versions of one model against the PyTorch run, on validation (D79).
+
+    For each version: the main score, how far its scores move from the reference's
+    on the same images, its own two thresholds (set as in D78), and how often its
+    three-way answer differs from the reference's.
+    """
+    import pandas as pd
+
+    from docedit.freeze import thresholds
+
+    def load(name: str) -> pd.DataFrame:
+        report = json.loads((results / f"{name}_val_dev.json").read_text(encoding="utf-8"))
+        if report["split"] != "val":
+            raise ValueError(f"{name}: not a validation run")
+        return pd.read_parquet(results / f"{name}_val_dev_scores.parquet")
+
+    def answer(score: pd.Series, t: dict) -> np.ndarray:
+        return np.where(
+            score > t["possibly_edited_above"], 2, np.where(score > t["not_sure_above"], 1, 0)
+        )
+
+    ref = load(reference)
+    key = ["image_id", "damage"]
+    ref_t = thresholds(ref)
+    out: dict = {}
+    for name in [reference, *others]:
+        df = load(name)
+        both = ref[[*key, "score"]].merge(df[[*key, "score"]], on=key, suffixes=("_ref", ""))
+        if len(both) != len(ref) or len(df) != len(ref):
+            raise ValueError(f"{name}: not scored on the same images as {reference}")
+        diff = (both["score"] - both["score_ref"]).abs()
+        t = thresholds(df)
+        main_score = float(
+            np.mean([_win_matrix(f, generator)[0].mean() for _, f in df.groupby("damage")])
+        )
+        out[name] = {
+            "main_score": round(main_score, 4),
+            "score_abs_diff": {
+                "median": float(diff.median()),
+                "p99": float(diff.quantile(0.99)),
+                "max": float(diff.max()),
+            },
+            "thresholds": {k: t[k] for k in ("not_sure_above", "possibly_edited_above")},
+            "answer_differs_from_reference": round(
+                float((answer(both["score"], t) != answer(both["score_ref"], ref_t)).mean()), 4
+            ),
+            "images": len(both),
+        }
+    return {
+        "what": f"Exported versions of {reference} on validation, all conditions (D79). "
+        f"main_score: {generator} matched AUC, mean over conditions. Thresholds set on "
+        "validation as in D78, per version. answer: edited / not sure / no sign, each "
+        "version at its own thresholds.",
+        "reference": reference,
+        "versions": out,
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["rule4", "damage", "redraw", "compare"])
+    ap.add_argument("what", choices=["rule4", "damage", "redraw", "compare", "variants"])
     ap.add_argument("--results", type=Path, default=Path("results"))
     ap.add_argument("--model", default="doctwin-det", help="for damage and redraw")
-    ap.add_argument("--models", nargs="+", help="for compare")
+    ap.add_argument("--models", nargs="+", help="for compare; for variants, the reference first")
     args = ap.parse_args(argv)
+    if args.what == "variants":
+        if not args.models or len(args.models) < 2:
+            ap.error("variants needs --models REFERENCE OTHER...")
+        out = variants(args.results, args.models[0], args.models[1:])
+        path = args.results / f"variants_{args.models[0]}_val.json"
+        path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+        for k, v in out["versions"].items():
+            print(k, v["main_score"], v["score_abs_diff"], v["answer_differs_from_reference"])
+        print(f"-> {path}")
+        return
     if args.what == "compare":
         if not args.models:
             ap.error("compare needs --models")

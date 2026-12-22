@@ -1,0 +1,48 @@
+{
+  "what": "Exported versions of r4-s0 on validation, all conditions (D79). main_score: ideogram-v2 matched AUC, mean over conditions. Thresholds set on validation as in D78, per version. answer: edited / not sure / no sign, each version at its own thresholds.",
+  "reference": "r4-s0",
+  "versions": {
+    "r4-s0": {
+      "main_score": 0.6365,
+      "score_abs_diff": {
+        "median": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "thresholds": {
+        "not_sure_above": 0.40665462613105774,
+        "possibly_edited_above": 0.7731854915618896
+      },
+      "answer_differs_from_reference": 0.0,
+      "images": 40240
+    },
+    "r4-s0-ort": {
+      "main_score": 0.6366,
+      "score_abs_diff": {
+        "median": 0.0002018660306930542,
+        "p99": 0.003309577703475952,
+        "max": 0.011650651693344116
+      },
+      "thresholds": {
+        "not_sure_above": 0.4072549343109131,
+        "possibly_edited_above": 0.7741258144378662
+      },
+      "answer_differs_from_reference": 0.0011,
+      "images": 40240
+    },
+    "r4-s0-int8-ort": {
+      "main_score": 0.502,
+      "score_abs_diff": {
+        "median": 0.2570650354027748,
+        "p99": 0.9369497245550156,
+        "max": 0.9877330278977752
+      },
+      "thresholds": {
+        "not_sure_above": 0.14901404082775116,
+        "possibly_edited_above": 0.294106662273407
+      },
+      "answer_differs_from_reference": 0.5273,
+      "images": 40240
+    }
+  }
+}
