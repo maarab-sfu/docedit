@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> None:
     from docedit.models.timing import sample_pages as timing_pages
 
     out = {
-        "what": f"TensorRT {args.precision.upper()} engine from the ONNX export: check, speed (D79)",
+        "what": f"TensorRT {args.precision.upper()} engine from ONNX: check and speed (D79)",
         "source": args.onnx.as_posix(),
         "build_seconds": build_s,
         "engine_mb": round(len(engine) / 2**20, 1),
